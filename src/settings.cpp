@@ -122,7 +122,7 @@ int buildMenu() {
               "A theme file you're editing is re-read as soon as you save it.", persist)
         .action("重新加载主题", "Re-scan Kerosene\\themes for theme files (also done every time the menu opens).", [] {
             int n = ui::reloadThemes();
-            util::notify("%d custom theme%s found", n, n == 1 ? "" : "s");
+            util::notify("找到 %d 个自定义主题", n);
         })
         .toggle("显示标志横幅", &s.showLogo, "The Kerosene banner (Kerosene\\banner.png) in the header, or the drawn wordmark.", persist)
         .toggle("下雪", &s.snow, "Falling snow in the banner on the Christmas theme (and custom themes with snow=1). Off: the menu is completely still while you aren't moving through it.", persist)
@@ -139,7 +139,7 @@ int buildMenu() {
             models::load();
             bookmarks::load();
             locations::load();
-            util::notify("Data files reloaded");
+            util::notify("已重新加载数据文件");
         })
         .action("关闭全部效果", "Switch off every Kerosene effect: player, world, visuals, NPC, freecam, noclip.", [] {
             freecam::ghost(false);
@@ -150,7 +150,7 @@ int buildMenu() {
             world::reset();
             visuals::reset();
             npc::reset();
-            util::notify("All Kerosene effects off");
+            util::notify("已关闭 Kerosene 的所有效果");
         })
         .action("重置界面", "Default position, size and colours.", [] {
             ui::Settings keep = ui::settings;
@@ -158,7 +158,7 @@ int buildMenu() {
             ui::settings.experimental = keep.experimental;
             for (int i = 0; i < int(ui::Hotkey::Count); ++i) ui::settings.keys[i] = keep.keys[i];  // Hotkeys has its own reset
             save();
-            util::notify("Menu UI reset");
+            util::notify("菜单界面已重置");
         })
         .action("卸载本次运行的金手指", "Turns everything off and ignores the menu key until the game restarts (or ViceHook's Insert reload).", [] {
             freecam::ghost(false);
@@ -171,7 +171,7 @@ int buildMenu() {
             npc::reset();
             ui::close();
             g_unloaded = true;
-            util::notify("Kerosene unloaded");
+            util::notify("Kerosene 已卸载");
         })
         .link("关于", about, "Version, credits and licences.");
 
@@ -188,12 +188,12 @@ int buildMenu() {
                          ui::captureKey([h](int vk) {
                              g_waiting = -1;
                              if (!vk) {
-                                 util::notify("%s unchanged", ui::hotkeyLabel(h));
+                                 util::notify("%s 未变更", ui::hotkeyLabel(h));
                                  return ui::refresh();
                              }
                              std::string who;
                              if (ui::reservedKey(vk, &who)) {
-                                 util::notify("%s is %s: pick another key", ui::keyName(vk).c_str(), who.c_str());
+                                 util::notify("%s 使用的是 %s，请另选一个键", ui::keyName(vk).c_str(), who.c_str());
                                  return ui::refresh();
                              }
                              // A key you picked for another hotkey: change that one first. One an automatic hotkey has:
@@ -202,7 +202,7 @@ int buildMenu() {
                              for (int j = 0; j < int(ui::Hotkey::Count); ++j) {
                                  if (j == int(h) || ui::hotkey(ui::Hotkey(j)) != vk) continue;
                                  if (ui::settings.keys[j]) {
-                                     util::notify("%s is already %s: change that one first", ui::keyName(vk).c_str(),
+                                     util::notify("%s 已绑定到 %s，请先修改该绑定", ui::keyName(vk).c_str(),
                                                   ui::hotkeyLabel(ui::Hotkey(j)));
                                      return ui::refresh();
                                  }
@@ -211,7 +211,7 @@ int buildMenu() {
                              ui::settings.keys[int(h)] = vk;
                              save();
                              if (moved >= 0)
-                                 util::notify("%s: %s (%s moves to %s)", ui::hotkeyLabel(h), ui::keyName(vk).c_str(),
+                                 util::notify("%s：%s（%s 移至 %s）", ui::hotkeyLabel(h), ui::keyName(vk).c_str(),
                                               ui::hotkeyLabel(ui::Hotkey(moved)), ui::keyName(ui::hotkey(ui::Hotkey(moved))).c_str());
                              else
                                  util::notify("%s: %s", ui::hotkeyLabel(h), ui::keyName(vk).c_str());
@@ -228,7 +228,7 @@ int buildMenu() {
                  "F5 / F8 / F4 / F11 / F12 under larp (it uses F6, F7, F9 and F10).", [] {
                 for (int& k : ui::settings.keys) k = 0;
                 save();
-                util::notify("Hotkeys reset: %s / %s / %s / %s / %s", ui::keyName(ui::hotkey(ui::Hotkey::Menu)).c_str(),
+                util::notify("快捷键已重置：%s / %s / %s / %s / %s", ui::keyName(ui::hotkey(ui::Hotkey::Menu)).c_str(),
                              ui::keyName(ui::hotkey(ui::Hotkey::CleanMode)).c_str(), ui::keyName(ui::hotkey(ui::Hotkey::Ghost)).c_str(),
                              ui::keyName(ui::hotkey(ui::Hotkey::Noclip)).c_str(), ui::keyName(ui::hotkey(ui::Hotkey::FirstPerson)).c_str());
                 ui::refresh();

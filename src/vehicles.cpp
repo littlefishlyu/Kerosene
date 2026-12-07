@@ -293,7 +293,7 @@ void spawnNow(uint64_t key, const std::string& label) {
     util::log("spawn \"%s\": key 0x%016llX, IS_MODEL_VALID %d, IS_MODEL_A_VEHICLE %d", label.c_str(),
               (unsigned long long)key, valid, isVehicle);
     if (!valid && !isVehicle) {
-        util::notify("\"%s\" isn't a model in this game build (key 0x%016llX)", label.c_str(), (unsigned long long)key);
+        util::notify("当前游戏版本不包含模型「%s」（编号 0x%016llX）", label.c_str(), (unsigned long long)key);
         return;
     }
     // Stream the model in first, as ViceHook's own spawn test does (spawnlab.cpp): its in-game spawns used
@@ -337,7 +337,7 @@ void spawnNow(uint64_t key, const std::string& label) {
     if (!findSpot(fp, cur.valid() && speed > 3.f && !seat, &spot)) {
         release();
         game::releaseModel(key);
-        util::notify("No clear spot near you for %s: move somewhere more open", label.c_str());
+        util::notify("附近没有空位可以生成 %s，请移到更开阔的地方", label.c_str());
         return;
     }
     Vehicle v;
@@ -351,7 +351,7 @@ void spawnNow(uint64_t key, const std::string& label) {
     game::releaseModel(key);
     if (!ok) {
         release();
-        util::notify("Couldn't spawn %s (ViceHook.log has the reason)", label.c_str());
+        util::notify("无法生成 %s，原因见 ViceHook.log", label.c_str());
         return;
     }
     g_spawned.push_back(v);
@@ -376,7 +376,7 @@ void spawnNow(uint64_t key, const std::string& label) {
               spot.pos.x, spot.pos.y, spot.pos.z, spot.heading, spot.level ? "found at" : "assumed at", spot.ground, removed,
               inOld && !oldGone ? " (the one you were in stayed: you're still in it)" : "",
               seat ? (game::vehicle() == v ? "you're in it" : "you didn't get in") : "you stay where you are");
-    util::notify("Spawned %s", label.c_str());
+    util::notify("已生成 %s", label.c_str());
 
     // 5. Its first second is watched (vehicles::tick): one that sinks through the ground is put back.
     g_watch.push_back({v, spot, label, util::now() + 1.0});
@@ -385,7 +385,7 @@ void spawnNow(uint64_t key, const std::string& label) {
 // label: what to show (the typed text for typed spawns, the pretty name for list entries).
 void spawn(uint64_t key, const std::string& label) {
     if (g_despawnPrev) g_requests.clear();  // one at a time: the newest request replaces one still waiting
-    if (g_requests.size() >= 8) return util::notify("Still spawning: wait for the vehicles already on their way");
+    if (g_requests.size() >= 8) return util::notify("仍在生成载具，请等当前请求完成");
     g_requests.push_back({key, label});
     if (g_spawnJob) return;  // the job that's queued or running takes this one too
     g_spawnJob = jobs::post("Spawning a vehicle", [] {
@@ -407,25 +407,25 @@ void deleteAllSpawned() {
         if (game::deleteEntity(v)) ++n;
     }
     prune();
-    util::notify(n ? "Deleted %d spawned vehicle%s" : "没有可删除的对象", n, n == 1 ? "" : "s");
+    util::notify(n ? "已删除 %d 辆生成的载具" : "没有可删除的对象", n);
 }
 
 // Puts the model of the vehicle you're in at the end of vehicles.txt under "Captured", with its exact key.
 void captureCurrent() {
     Vehicle v = game::vehicle();
-    if (!v.valid()) return util::notify("Get in the vehicle you want to add first");
+    if (!v.valid()) return util::notify("请先进入你要添加的载具");
     uint64_t key = game::modelOf(v);
     const models::Model* known = models::find(models::VEHICLES, key);
     std::string name = known ? known->name : util::fmt("0x%016llX", (unsigned long long)key);
     std::string line = util::fmt("Captured|%s|0x%016llX\n", name.c_str(), (unsigned long long)key);
     std::wstring path = util::dataDir() + L"vehicles.txt";
     FILE* f = _wfopen(path.c_str(), L"ab");
-    if (!f) return util::notify("Couldn't open vehicles.txt to add it");
+    if (!f) return util::notify("无法打开 vehicles.txt 添加载具");
     fwrite(line.data(), 1, line.size(), f);
     fclose(f);
     models::load();
     util::log("captured vehicle model %s (0x%016llX)", name.c_str(), (unsigned long long)key);
-    util::notify("Added %s (0x%016llX) under Captured", name.c_str(), (unsigned long long)key);
+    util::notify("已将 %s（0x%016llX）添加到已收录列表", name.c_str(), (unsigned long long)key);
     ui::refresh();
 }
 
@@ -472,7 +472,7 @@ void repair(Vehicle v) {
 }
 Vehicle needVehicle() {
     Vehicle v = game::vehicle();
-    if (!v.valid()) util::notify("Get in a vehicle first");
+    if (!v.valid()) util::notify("请先进入载具");
     return v;
 }
 }  // namespace
@@ -584,7 +584,7 @@ int buildOptions() {
         .val([] { return std::string(speedometer::enabled() ? "On" : "Off"); })
         .action("立即修车", "Fix engine, body and fuel tank, and wash it.", [] {
             Vehicle v = needVehicle();
-            if (v.valid()) { repair(v); util::notify("Vehicle repaired"); }
+            if (v.valid()) { repair(v); util::notify("载具已修复"); }
         })
         .action("修复轮胎", "Repair every tyre.", [] {
             Vehicle v = needVehicle();
@@ -617,7 +617,7 @@ int buildOptions() {
             g_god = true;
             repair(v);
             VEHICLE::MODIFY_VEHICLE_TOP_SPEED(v, 40.f);
-            util::notify("Max performance");
+            util::notify("载具性能已升满");
         })
         .action("加速", "Adds 15 m/s in the direction you're facing.", [] {
             Vehicle v = needVehicle();
@@ -637,7 +637,7 @@ int buildOptions() {
             Vehicle v = needVehicle();
             if (!v.valid()) return;
             TASK::CLEAR_PED_TASKS_IMMEDIATELY(game::me(), FALSE, FALSE);
-            util::notify(game::deleteEntity(v) ? "Vehicle deleted" : "Couldn't delete the vehicle");
+            util::notify(game::deleteEntity(v) ? "已删除载具" : "无法删除载具");
         })
         // ---- Paint and parts: N/A. They go through the mod shop's own script (item database), see the Apply Custom Paint text. ----
         .integer("主色红色值", &g_rgb[0], 0, 255, 5, "%d", "Custom primary colour (red).").na()

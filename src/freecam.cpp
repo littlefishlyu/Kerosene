@@ -88,7 +88,7 @@ void enterNoclip() {
     Ped p = game::me();
     g_pos = game::coords(p);
     ENTITY::SET_ENTITY_COLLISION(p, FALSE, FALSE, FALSE);
-    util::notify("Freecam: using no-clip mode (the script camera didn't render). Your character returns on exit.");
+    util::notify("脚本镜头未能渲染，自由镜头已使用穿墙模式。退出后角色会返回");
 }
 
 void start() {
@@ -196,7 +196,7 @@ void ghost(bool on) {
         s.freeze = s.invisible = s.everyoneIgnore = s.policeIgnore = true;
         g_ghost = true;
         g_wantOn = true;
-        util::notify("Ghost Observer on: frozen, invisible, ignored, freecam");
+        util::notify("幽灵观察模式已开启：角色冻结、隐身且被忽略，自由镜头已启用");
     } else {
         player::State ghostState = s;
         s.freeze = g_preGhost.freeze;
@@ -206,7 +206,7 @@ void ghost(bool on) {
         player::applyOffs(ghostState);
         g_ghost = false;
         g_wantOn = false;
-        util::notify("Ghost Observer off");
+        util::notify("幽灵观察模式已关闭");
     }
 }
 
@@ -240,12 +240,12 @@ int buildMenu() {
         .real("FOV", &g_fov, 10.f, 120.f, 1.f, "%.0f\xC2\xB0", "Freecam field of view (Z / X while flying).")
         .action("将玩家移至镜头位置", "Teleport your character to where the camera is.", [] {
             Vector3 p;
-            if (!position(&p)) return util::notify("Freecam is off");
+            if (!position(&p)) return util::notify("自由镜头已关闭");
             bool was = g_mode == NOCLIP;
             if (!was) bookmarks::rememberSpot();  // in no-clip your own spot is already the camera
             game::teleport(game::me(), p);
             if (was) g_start = p;  // no-clip returns you to the start on exit: make that here
-            util::notify("Moved to the camera");
+            util::notify("已将玩家移至镜头位置");
         })
         .info("镜头模式", "Script camera (detached) or no-clip fallback.", [] {
             return g_mode == OFF ? std::string("off") : g_mode == SCRIPTCAM ? (g_verified ? "script camera" : "checking...") : "no-clip";

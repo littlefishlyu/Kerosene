@@ -19,7 +19,7 @@ void save() {
     std::string out = "# Kerosene bookmarks: name|x|y|z|heading (radians). Edit freely while the game is closed.\n";
     for (const Mark& m : g_marks)
         out += util::fmt("%s|%.3f|%.3f|%.3f|%.4f\n", m.name.c_str(), m.pos.x, m.pos.y, m.pos.z, m.heading);
-    if (!util::writeFile(path(), out)) util::notify("Couldn't save bookmarks.txt");
+    if (!util::writeFile(path(), out)) util::notify("无法保存 bookmarks.txt");
 }
 
 std::string clean(std::string s) {
@@ -31,7 +31,7 @@ std::string clean(std::string s) {
 void teleportTo(Vector3 p, float heading, bool haveHeading) {
     Vector3 cam;
     if (freecam::position(&cam) && freecam::active()) {
-        util::notify("Freecam is on: use Move Player to Camera, or turn it off first");
+        util::notify("自由镜头已开启。可将玩家移至镜头位置，或先关闭自由镜头");
         return;
     }
     Entity e = game::mover();
@@ -44,8 +44,8 @@ void teleportTo(Vector3 p, float heading, bool haveHeading) {
 // Back to the last spot you teleported from. It's a place you were standing, so it's put back exactly,
 // held there until the ground around it has streamed in (no fall through unloaded collision).
 void undoTeleport() {
-    if (g_undo.empty()) return util::notify("No teleport to undo");
-    if (freecam::active()) return util::notify("Turn the freecam off first");
+    if (g_undo.empty()) return util::notify("没有可撤销的传送");
+    if (freecam::active()) return util::notify("请先关闭自由镜头");
     const Spot s = g_undo.back();
     g_undo.pop_back();
     jobs::post("Going back", [s] {
@@ -57,14 +57,14 @@ void undoTeleport() {
             if (t >= 200 && ENTITY::HAS_COLLISION_LOADED_AROUND_ENTITY(e)) break;
             WAIT(50);
         }
-        util::notify(g_undo.empty() ? "Back where you were" : "Back where you were (%zu more to undo)", g_undo.size());
+        util::notify(g_undo.empty() ? "已返回原位置" : "已返回原位置（还可撤销 %zu 次）", g_undo.size());
     });
 }
 
 // Waypoint: go high, wait for the ground to stream in, then drop onto it (ViceMenu's tested approach).
 void waypoint() {
-    if (!HUD::IS_WAYPOINT_ACTIVE()) return util::notify("No waypoint set");
-    if (freecam::active()) return util::notify("Turn the freecam off first");
+    if (!HUD::IS_WAYPOINT_ACTIVE()) return util::notify("尚未设置导航点");
+    if (freecam::active()) return util::notify("请先关闭自由镜头");
     rememberSpot();
     jobs::post("Teleporting to waypoint", [] {
         Vector3 d = MAP::_GET_WAYPOINT_COORDS();
@@ -80,7 +80,7 @@ void waypoint() {
             WAIT(50);
         }
         if (d.z > 1.f) game::teleport(e, game::vec(d.x, d.y, d.z + 1.0f));
-        util::notify("The ground didn't load: placed at the waypoint height");
+        util::notify("地面未加载，已放置于导航点的高度");
     });
 }
 
@@ -130,17 +130,17 @@ int buildMenu() {
                  Entity e = game::mover();
                  g_marks.push_back({clean(s), game::coords(e), game::heading(e)});
                  save();
-                 util::notify("Saved \"%s\"", g_marks.back().name.c_str());
+                 util::notify("已保存「%s」", g_marks.back().name.c_str());
                  ui::refresh();
              });
          })
             .action("保存镜头位置…", "Save where the freecam is (freecam must be on).", [] {
                 Vector3 p;
-                if (!freecam::position(&p)) return util::notify("Turn the freecam on first");
+                if (!freecam::position(&p)) return util::notify("请先开启自由镜头");
                 ui::textInput("Name this camera spot:", util::fmt("Shot %zu", g_marks.size() + 1), [p](const std::string& s) {
                     g_marks.push_back({clean(s), p, 0.f});
                     save();
-                    util::notify("Saved \"%s\"", g_marks.back().name.c_str());
+                    util::notify("已保存「%s」", g_marks.back().name.c_str());
                     ui::refresh();
                 });
             })
@@ -156,7 +156,7 @@ int buildMenu() {
             .action("前往指定坐标…", "Type X Y Z (spaces or commas).", [] {
                 ui::textInput("Coordinates X Y Z:", "", [](const std::string& s) {
                     Vector3 p;
-                    if (!parseXYZ(s, &p)) return util::notify("Type three numbers, e.g. 120.5 -340 21");
+                    if (!parseXYZ(s, &p)) return util::notify("请输入三个数字，例如 120.5 -340 21");
                     teleportTo(p, 0.f, false);
                 });
             })
@@ -193,17 +193,17 @@ int buildMenu() {
                 g_marks[size_t(g_sel)].pos = game::coords(e);
                 g_marks[size_t(g_sel)].heading = game::heading(e);
                 save();
-                util::notify("Updated \"%s\"", g_marks[size_t(g_sel)].name.c_str());
+                util::notify("已更新「%s」", g_marks[size_t(g_sel)].name.c_str());
             })
             .action("删除", "Press twice to delete this bookmark.", [] {
                 double t = util::now();
-                if (t > g_deleteArmed) { g_deleteArmed = t + 3.0; return util::notify("Press Delete again to confirm"); }
+                if (t > g_deleteArmed) { g_deleteArmed = t + 3.0; return util::notify("再次选择「删除」以确认"); }
                 g_deleteArmed = 0;
                 std::string n = g_marks[size_t(g_sel)].name;
                 g_marks.erase(g_marks.begin() + g_sel);
                 g_sel = -1;
                 save();
-                util::notify("Deleted \"%s\"", n.c_str());
+                util::notify("已删除「%s」", n.c_str());
                 ui::pop();
             })
             .info("坐标", "", [] {

@@ -98,7 +98,7 @@ void uiMain() {
             ui::tick(now, dt);  // input first: features below read this frame's keys
             if (ui::keyPressed(ui::hotkey(ui::Hotkey::CleanMode)) && !ui::textInputActive() && !ui::capturingKey()) {
                 ui::settings.cleanMode = !ui::settings.cleanMode;
-                if (!ui::settings.cleanMode) util::notify("Clean recording mode off");
+                if (!ui::settings.cleanMode) util::notify("已关闭纯净录制模式");
             }
             models::validateSome(40);
             game::learnRotationUnits();

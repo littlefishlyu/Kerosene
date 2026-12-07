@@ -348,11 +348,11 @@ bool carryOne(const Ped& p, uint32_t w) {
 
 // keepRest: fill the places the loadout leaves open with what you already carry of that kind (the builder's "Keep").
 void apply(Loadout lo, bool keepRest) {
-    if (g_applying || jobs::busy()) { util::notify("Still working on the last request"); return; }
+    if (g_applying || jobs::busy()) { util::notify("仍在处理上一次请求"); return; }
     g_applying = true;
     jobs::post("Equipping loadout", [lo, keepRest] {
         Ped p = game::me();
-        if (!p.valid()) { g_applying = false; util::notify("No player character right now"); return; }
+        if (!p.valid()) { g_applying = false; util::notify("当前没有可操作的角色"); return; }
         classify();
         std::vector<uint32_t> want[kKinds];
         std::string extra, note;
@@ -455,7 +455,7 @@ void saveSaved() {
         for (size_t i = 0; i < lo.weapons.size(); ++i) out += util::fmt("%s%08X", i ? "," : "", lo.weapons[i]);
         out += "\n";
     }
-    if (!util::writeFile(loadoutPath(), out)) util::notify("Couldn't save loadouts.txt");
+    if (!util::writeFile(loadoutPath(), out)) util::notify("无法保存 loadouts.txt");
 }
 std::string cleanName(std::string s, const std::string& fallback) {
     for (char& c : s) if (c == '|' || c == '\r' || c == '\n') c = ' ';
@@ -520,10 +520,10 @@ void buildLoadoutMenus() {
         m.action("保存当前携带武器…", "Keep your current weapons as a loadout of your own (Kerosene\\loadouts.txt).", [] {
             ui::textInput("Name this loadout:", util::fmt("Loadout %zu", g_saved.size() + 1), [](const std::string& s) {
                 Loadout lo = current(game::me(), cleanName(s, util::fmt("Loadout %zu", g_saved.size() + 1)));
-                if (lo.weapons.empty()) return util::notify("You aren't carrying any weapons to save");
+                if (lo.weapons.empty()) return util::notify("你没有携带可保存的武器");
                 g_saved.push_back(lo);
                 saveSaved();
-                util::notify("Saved \"%s\"", lo.name.c_str());
+                util::notify("已保存「%s」", lo.name.c_str());
                 ui::refresh();
             });
         });
@@ -551,13 +551,13 @@ void buildLoadoutMenus() {
         m.action("装备此方案", "Puts these weapons on your body with full ammo. What they replace is removed, not dropped.",
                  [] { apply(builderLoadout(), true); });
         m.action("保存为武器配置…", "Keep these choices as a loadout of your own.", [] {
-            if (builderLoadout().weapons.empty()) return util::notify("Pick at least one weapon first");
+            if (builderLoadout().weapons.empty()) return util::notify("请至少选择一把武器");
             ui::textInput("Name this loadout:", util::fmt("Loadout %zu", g_saved.size() + 1), [](const std::string& s) {
                 Loadout lo = builderLoadout();
                 lo.name = cleanName(s, util::fmt("Loadout %zu", g_saved.size() + 1));
                 g_saved.push_back(lo);
                 saveSaved();
-                util::notify("Saved \"%s\"", lo.name.c_str());
+                util::notify("已保存「%s」", lo.name.c_str());
             });
         });
         m.action("以当前携带武器为基础", "Fill the places with your current weapons.", [] {
@@ -578,10 +578,10 @@ void buildLoadoutMenus() {
         m.link("编辑武器配置", g_builderMenu, "Load it into Build a Loadout.", [] { setSlots(g_saved[size_t(g_savedSel)].weapons); });
         m.action("用当前携带武器覆盖", "Replace its weapons with your current ones.", [] {
             Loadout lo = current(game::me(), g_saved[size_t(g_savedSel)].name);
-            if (lo.weapons.empty()) return util::notify("You aren't carrying any weapons to save");
+            if (lo.weapons.empty()) return util::notify("你没有携带可保存的武器");
             g_saved[size_t(g_savedSel)] = lo;
             saveSaved();
-            util::notify("Updated \"%s\"", lo.name.c_str());
+            util::notify("已更新「%s」", lo.name.c_str());
             ui::refresh();
         });
         m.action("重命名…", "Give it a new name.", [] {
@@ -594,13 +594,13 @@ void buildLoadoutMenus() {
         });
         m.action("删除", "Press twice to delete this loadout.", [] {
             const double t = util::now();
-            if (t > g_deleteArmed) { g_deleteArmed = t + 3.0; return util::notify("Press Delete again to confirm"); }
+            if (t > g_deleteArmed) { g_deleteArmed = t + 3.0; return util::notify("再次选择「删除」以确认"); }
             g_deleteArmed = 0;
             const std::string n = g_saved[size_t(g_savedSel)].name;
             g_saved.erase(g_saved.begin() + g_savedSel);
             g_savedSel = -1;
             saveSaved();
-            util::notify("Deleted \"%s\"", n.c_str());
+            util::notify("已删除「%s」", n.c_str());
             ui::pop();
         });
         m.info("武器", "", [] {
@@ -774,14 +774,14 @@ int buildMenu() {
             m.action(nm, util::fmt("Put the %s (0x%08X) in your hands, with full ammo. If that kind is full (2 long guns, 2 handguns, 1 melee), it replaces one of them; nothing is dropped.", nm.c_str(), h), [h, nm] {
                 jobs::post(("Giving " + nm).c_str(), [h, nm] {
                     if (give(game::me(), h, true)) { g_bodyAt = -1; util::notify("%s", nm.c_str()); }
-                    else util::notify("The game didn't take the %s (the log says why)", nm.c_str());
+                    else util::notify("游戏未能接受 %s，原因见日志", nm.c_str());
                 });
             });
         }
     };
 
     ui::get(ammo)
-        .action("补满弹药", "Max ammo for every weapon.", [] { validate(); refillAll(); util::notify("Ammo refilled"); })
+        .action("补满弹药", "Max ammo for every weapon.", [] { validate(); refillAll(); util::notify("弹药已补满"); })
         .toggle("无限弹药", &g_infAmmo, "Keeps the weapon in your hands full.")
         .toggle("无需装弹", &g_noReload, "Bottomless magazine.", [] {
             if (!g_noReload) WEAPON::SET_PED_INFINITE_AMMO_CLIP(game::me(), FALSE);

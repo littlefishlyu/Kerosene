@@ -328,7 +328,7 @@ void set(bool want) {
     if (want == g_on) return;
     std::string why;
     if (want && !supported(&why)) {
-        util::notify("First Person: not available: %s", why.c_str());
+        util::notify("第一人称视角不可用：%s", why.c_str());
         return;
     }
     g_on = want;
@@ -338,7 +338,7 @@ void set(bool want) {
         disarm();
     }
 #endif
-    util::notify(want ? "First Person on" : "First Person off");
+    util::notify(want ? "已开启第一人称视角" : "已关闭第一人称视角");
 }
 
 void tick(double now) {

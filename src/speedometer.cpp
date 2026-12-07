@@ -147,7 +147,7 @@ int buildMenu() {
               [] { return g_have ? inUnits(g_peak) + " " + kUnitNames[g_units] : std::string("-"); })
         .action("重置最高速度", "Start the peak again, e.g. before testing a top speed change.", [] {
             g_peak = 0;
-            util::notify("Peak speed reset");
+            util::notify("最高速度记录已重置");
         })
         .info("速度检查",
               "The game's speed next to the speed measured from how far the vehicle actually moved in the last half "

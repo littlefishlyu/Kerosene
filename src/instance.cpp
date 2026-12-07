@@ -188,7 +188,7 @@ void scan() {
             util::log("instance: %s at %p is another copy of Kerosene (older, or built from it): its scripts are stopped, "
                       "so nothing runs twice. Keep one of the two in the mods folder.",
                       fileName(path).c_str(), me.modBaseAddr);
-            util::notify("%s is another copy of Kerosene: stopped it so nothing runs twice. Remove one of them from the mods folder.",
+            util::notify("检测到另一份 Kerosene（%s），已停止重复加载。请从 mods 文件夹移除其中一份。",
                          fileName(path).c_str());
         } else if (k == 2) {
             util::log("instance: %s at %p is another copy of Kerosene (it waits, so it does nothing)", fileName(path).c_str(), me.modBaseAddr);
@@ -200,7 +200,7 @@ void scan() {
         std::string all;
         for (const std::string& h : hooks) all += (all.empty() ? "" : ", ") + h;
         util::log("instance: ViceHook is loaded %zu times (%s): every plugin may run twice. Keep one ViceHook.dll.", hooks.size(), all.c_str());
-        util::notify("ViceHook is loaded %zu times: plugins can run twice. Keep one ViceHook.dll (ViceHook.log has the paths).", hooks.size());
+        util::notify("ViceHook 已加载 %zu 次，插件可能重复运行。请只保留一份 ViceHook.dll，路径见 ViceHook.log。", hooks.size());
     }
 #endif
 }

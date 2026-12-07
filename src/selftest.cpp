@@ -164,7 +164,7 @@ void run() {
     if (okB) check("delete ped B", game::deleteEntity(b));
 
     util::log("selftest: done, %d passed, %d failed", g_pass, g_fail);
-    util::notify("Kerosene self test: %d passed, %d failed (ViceHook.log)", g_pass, g_fail);
+    util::notify("Kerosene 自检：%d 项通过，%d 项失败（详见 ViceHook.log）", g_pass, g_fail);
     MoveFileExW((util::dataDir() + L"selftest.run").c_str(), (util::dataDir() + L"selftest.done").c_str(), MOVEFILE_REPLACE_EXISTING);
 }
 }  // namespace

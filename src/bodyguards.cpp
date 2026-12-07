@@ -467,7 +467,7 @@ void think(double now) {
         if (g.deadAt == 0 && ent::isDead(g.ped)) {
             g.deadAt = now;
             g_dirty = true;
-            util::notify("Bodyguard down (%d left)", alive());
+            util::notify("一名保镖倒下（剩余 %d 名）", alive());
         }
         if (g.deadAt != 0 && now - g.deadAt > 10.0) {  // leave the body a moment, then clean up
             Handle p = g.ped;
@@ -695,7 +695,7 @@ void think(double now) {
         const std::string name = g_guards[i].name;
         if (ent::exists(p)) ent::remove(p);
         g_guards.erase(g_guards.begin() + long(i));
-        util::notify("%s kept turning on you: sent away", name.c_str());
+        util::notify("%s 多次反过来攻击你，已将其遣散", name.c_str());
         sentAway = true;
     }
     if (sentAway) save();
@@ -703,7 +703,7 @@ void think(double now) {
 
 void spawn(int n) {
     const int room = kMax - int(g_guards.size()) - g_pending;
-    if (room <= 0) return util::notify(g_pending ? "Still hiring: wait a moment" : "You already have %d bodyguards (the most)", kMax);
+    if (room <= 0) return util::notify(g_pending ? "正在招募，请稍候" : "你已有 %d 名保镖，已达到上限", kMax);
     n = std::min(n, room);
     g_pending += n;
     const int preset = g_preset;
@@ -716,7 +716,7 @@ void spawn(int n) {
             const uint64_t key = presetModel(preset, int(g_guards.size()), &name);
             if (!key) {
                 g_pending -= n - i - 1;
-                return util::notify("This game build rejects the %s models", kPresets[preset].label);
+                return util::notify("当前游戏版本无法使用 %s 模型", kPresets[preset].label);
             }
             engine::assets::loadModel(key, 6000);
             const Handle m = wd::player();
@@ -748,9 +748,9 @@ void spawn(int n) {
             ++made;
         }
         save();
-        if (made == 0 && police > 0) return util::notify("%s are police in this game: police can't be bodyguards", kPresets[preset].label);
-        if (made == 0) return util::notify("Couldn't spawn bodyguards (ViceHook.log)");
-        util::notify(made == 1 ? "Bodyguard ready (%d with you)" : "%d bodyguards ready", made == 1 ? alive() : made);
+        if (made == 0 && police > 0) return util::notify("%s 属于警方角色，无法担任保镖", kPresets[preset].label);
+        if (made == 0) return util::notify("无法生成保镖，详情见 ViceHook.log");
+        util::notify(made == 1 ? "保镖已就绪（当前跟随 %d 名）" : "%d 名保镖已就绪", made == 1 ? alive() : made);
     });
 }
 }  // namespace
@@ -821,32 +821,32 @@ int buildMenu() {
             .val([] { return util::fmt("%d / %d", alive(), kMax); })
             .action("生成一名保镖", "Hire a single guard.", [] { spawn(1); })
             .action("招募瞄准的行人", "Aim at any ped (not police), open the menu and press this (within 20 s): it joins you as a bodyguard.", [] {
-                if (int(g_guards.size()) + g_pending >= kMax) return util::notify("You already have %d bodyguards", kMax);
+                if (int(g_guards.size()) + g_pending >= kMax) return util::notify("你已有 %d 名保镖", kMax);
                 const Handle t = wd::recentAimedPed(20.0);
-                if (!ent::isPed(t) || pd::isPlayer(t)) return util::notify("Aim at a ped first, then press this");
-                if (isGuard(t)) return util::notify("That's already one of your bodyguards");
+                if (!ent::isPed(t) || pd::isPlayer(t)) return util::notify("先瞄准一个行人，再选择此操作");
+                if (isGuard(t)) return util::notify("该角色已经是你的保镖");
                 Guard g;
                 g.ped = t;
                 g.name = models::prettyName(peds::nameOf(ent::model(t)));
                 if (pd::side(t) == copSide() || pd::homeSide(t) == copSide())
-                    return util::notify("Police can't be bodyguards: the game turns them on you when you're wanted");
+                    return util::notify("警察无法担任保镖。你被通缉时，他们会转而攻击你");
                 pd::clearTasks(t, false);
                 enlist(t, true);
                 g_guards.push_back(g);
                 // Someone you (or your guards) were fighting: the squad stops, it's one of you now.
                 g_foes.erase(std::remove_if(g_foes.begin(), g_foes.end(), [&](const Foe& f) { return f.ped == t; }), g_foes.end());
                 save();
-                util::notify("%s works for you now", g.name.c_str());
+                util::notify("%s 现在为你效力", g.name.c_str());
             })
             // ---- orders ----
             .action("攻击瞄准的目标", "Aim at a ped, open the menu and press this (within 20 s): every guard goes for it until it's dead.", [] {
                 const Handle t = wd::recentAimedPed(20.0);
-                if (!ent::isPed(t) || isGuard(t) || pd::isPlayer(t)) return util::notify("Aim at a ped first, then press this");
+                if (!ent::isPed(t) || isGuard(t) || pd::isPlayer(t)) return util::notify("先瞄准一个行人，再选择此操作");
                 const double now = util::now();
                 markFoe(t, now, true);
                 int n = 0;
                 for (Guard& g : g_guards) if (g.deadAt == 0 && ent::exists(g.ped)) { fight(g, t, now, true); ++n; }
-                util::notify(n ? "Guards attacking" : "You have no bodyguards");
+                util::notify(n ? "保镖正在攻击" : "你没有保镖");
             })
             .action("跟随我", "Call off every fight and fall in behind you. They still defend you if attacked again.", [] {
                 g_hold = false;
@@ -884,7 +884,7 @@ int buildMenu() {
             .action("全部解散", "Send every bodyguard away (they're removed).", [] {
                 const size_t n = g_guards.size();
                 dismissAll();
-                util::notify(n ? "Bodyguards dismissed" : "You have no bodyguards");
+                util::notify(n ? "已解散保镖" : "你没有保镖");
             })
             // ---- behaviour ----
             .toggle("保护玩家", &g_defend, "The whole squad splits up and shoots anyone shooting you or a guard, from beside you. They don't run off.")

@@ -34,7 +34,7 @@ void rescan() {
 
 void select(int dir) {
     rescan();
-    if (g_list.empty()) { g_sel = Ped{}; return util::notify("No peds within %d m", g_radius); }
+    if (g_list.empty()) { g_sel = Ped{}; return util::notify("%d 米内没有行人", g_radius); }
     int i = selIndex();
     i = i < 0 ? 0 : (i + dir + int(g_list.size())) % int(g_list.size());
     g_sel = g_list[size_t(i)];
@@ -43,7 +43,7 @@ void select(int dir) {
 bool needSel() {
     if (game::exists(g_sel)) return true;
     g_sel = Ped{};
-    util::notify("Select a ped first (Next Ped, or aim at one and use Select Aimed Ped)");
+    util::notify("请先用「下一个角色」选择行人，或者瞄准行人后选择「选择瞄准的行人」");
     return false;
 }
 
@@ -77,7 +77,7 @@ void swapAppearance(int dir) {
     uint64_t key = game::modelOf(g_sel), next = 0;
     std::string name;
     if (!peds::outfitVariant(key, dir, &next, &name))
-        return util::notify("No other outfit variant of %s is known", peds::nameOf(key).c_str());
+        return util::notify("未找到 %s 的其他服装款式", peds::nameOf(key).c_str());
     Ped old = g_sel;
     std::string pretty = models::prettyName(name);
     jobs::post(("Re-dressing as " + pretty).c_str(), [old, next, pretty] {
@@ -88,11 +88,11 @@ void swapAppearance(int dir) {
         game::loadModel(next, 4000);
         bool ok = game::createPed(next, pos, h, &np);
         game::releaseModel(next);
-        if (!ok) return util::notify("Couldn't create %s (ViceHook.log)", pretty.c_str());
+        if (!ok) return util::notify("无法创建 %s，详情见 ViceHook.log", pretty.c_str());
         Ped o = old;
         game::deleteEntity(o);
         g_sel = np;
-        util::notify("Now wearing %s", pretty.c_str());
+        util::notify("已穿戴 %s", pretty.c_str());
     });
 }
 }  // namespace
@@ -118,9 +118,9 @@ int buildMenu() {
         .action("上一个角色", "Select the previous ped in the scan.", [] { select(-1); })
         .action("选择瞄准的行人", "Select the ped you aimed at: aim at them, open the menu and press this (within 20 s).", [] {
             Entity e = game::recentAimedPed(20.0);
-            if (!game::isPed(e) || PED::IS_PED_A_PLAYER(e)) return util::notify("Aim at a ped first");
+            if (!game::isPed(e) || PED::IS_PED_A_PLAYER(e)) return util::notify("请先瞄准一个行人");
             g_sel = e;
-            util::notify("Selected %s", selName().c_str());
+            util::notify("已选择 %s", selName().c_str());
         })
         .toggle("3D Selection Marker", &g_marker, "Floating marker above the selected ped, with its name and distance.")
         .info("已选中", "The ped your commands go to.", [] { return selName(); })
@@ -138,14 +138,14 @@ int buildMenu() {
                 game::loadModel(key, 4000);
                 bool ok = game::createPed(key, pos, h, &c);
                 game::releaseModel(key);
-                if (ok) util::notify("Cloned");
-                else util::notify("Couldn't clone this ped (ViceHook.log)");
+                if (ok) util::notify("已复制角色");
+                else util::notify("无法复制该角色，详情见 ViceHook.log");
             });
         })
         .action("删除", "Remove the selected ped from the world.", [] {
             if (!needSel()) return;
             Ped p = g_sel;
-            util::notify(game::deleteEntity(p) ? "Deleted" : "The game kept this ped (mission peds can refuse)");
+            util::notify(game::deleteEntity(p) ? "已删除" : "游戏保留了该角色，剧情角色可能无法删除");
             if (!game::exists(g_sel)) g_sel = Ped{};
         })
         .action("带到我身边", "Move the selected ped in front of you.", [] {
@@ -161,7 +161,7 @@ int buildMenu() {
         .action("给予武器", "Give the selected ped the weapon set above (replaces what it carries).", [] {
             if (!needSel()) return;
             game::giveWeaponSet(g_sel, g_weaponSet);
-            util::notify("Gave the %s set", game::kWeaponSetNames[g_weaponSet]);
+            util::notify("已给予 %s 套装", game::kWeaponSetNames[g_weaponSet]);
         })
         // ---- behaviour ----
         .action("逃离玩家", "The selected ped runs away from you.", [] {
@@ -179,7 +179,7 @@ int buildMenu() {
             Ped target;
             for (const Ped& p : game::nearbyPeds(60.f, 16))
                 if (p != g_sel) { target = p; break; }
-            if (!target.valid()) return util::notify("No other ped nearby");
+            if (!target.valid()) return util::notify("附近没有其他角色");
             hold(g_sel);
             TASK::TASK_COMBAT_PED(g_sel, target, 0, 0, 0, 0);
         })
@@ -209,7 +209,7 @@ int buildMenu() {
               "ViceHook console (trace TASK_START_SCENARIO*) and add them there.")
         .action("播放情景动作", "Start the scenario above on the selected ped.", [] {
             if (!needSel()) return;
-            if (g_scenarios.empty()) return util::notify("No scenarios in Kerosene\\scenarios.txt yet");
+            if (g_scenarios.empty()) return util::notify("Kerosene\\scenarios.txt 里还没有情景动作");
             hold(g_sel);
             TASK::TASK_START_SCENARIO_IN_PLACE_HASH(g_sel, g_scenarios[size_t(g_scenario)].second, 0, TRUE, 0, -1.0f, FALSE);
         }).exp()

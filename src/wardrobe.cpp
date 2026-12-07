@@ -223,7 +223,7 @@ std::string wornList() {
 }
 void applyList(const std::string& list, std::string what) {
     jobs::post(("Changing into " + what).c_str(), [list, what] {
-        if (!reload()) return util::notify("Wardrobe unavailable: %s", g_cWhy.c_str());
+        if (!reload()) return util::notify("衣柜不可用：%s", g_cWhy.c_str());
         int n = 0;
         std::vector<uint32_t> want;
         for (const std::string& h : util::split(list, ','))
@@ -249,8 +249,8 @@ void applyList(const std::string& list, std::string what) {
         const bool built = game::rebuildStoryCharacter(charHash());
         WAIT(200);
         reload();
-        util::notify(built ? "%s: %s (%d item%s changed)" : "%s: %s saved in the wardrobe (%d) but the character didn't rebuild",
-                     whoName(), what.c_str(), n, n == 1 ? "" : "s");
+        util::notify(built ? "%s：%s（已更换 %d 件物品）" : "%s：%s 已保存到衣柜（%d），但角色外观未刷新",
+                     whoName(), what.c_str(), n);
         ui::refresh();
     });
 }
@@ -326,14 +326,14 @@ bool finishLook() {
 // on: put it on, adding it to the wardrobe first when it isn't owned yet. Worker fiber.
 void setPiece(uint32_t id, std::string name, bool on) {
     jobs::post((on ? "Wearing " + name : "Taking off " + name).c_str(), [id, name, on] {
-        if (!reload()) return util::notify("Wardrobe unavailable: %s", g_cWhy.c_str());
+        if (!reload()) return util::notify("衣柜不可用：%s", g_cWhy.c_str());
         if (on) {
-            if (!ensureOwned(id)) return util::notify("%s: the game wouldn't add %s", whoName(), name.c_str());
+            if (!ensureOwned(id)) return util::notify("%s：游戏未能添加 %s", whoName(), name.c_str());
             const CatItem* c = catalog(id);
             unequipCategory(c ? c->cat : -1, id);
             reload();
             const Owned* o = owned(id);
-            if (!o) return util::notify("%s: %s left the wardrobe", whoName(), name.c_str());
+            if (!o) return util::notify("%s：%s 已从衣柜移除", whoName(), name.c_str());
             if (!o->worn) {
                 const uint64_t g[2] = {o->guid[0], o->guid[1]};
                 equip(g_c.inv, g, true);
@@ -341,7 +341,7 @@ void setPiece(uint32_t id, std::string name, bool on) {
             }
         } else {
             const Owned* o = owned(id);
-            if (!o || !o->worn) return util::notify("%s isn't wearing %s", whoName(), name.c_str());
+            if (!o || !o->worn) return util::notify("%s 没有穿戴 %s", whoName(), name.c_str());
             const uint64_t g[2] = {o->guid[0], o->guid[1]};
             equip(g_c.inv, g, false);
             waitWorn(id, false);
@@ -349,17 +349,17 @@ void setPiece(uint32_t id, std::string name, bool on) {
         const bool built = finishLook();
         const Owned* n = owned(id);
         const bool now = n && n->worn;
-        if (!built) util::notify("%s: the wardrobe changed, but the character didn't rebuild", whoName());
+        if (!built) util::notify("%s：衣柜已更新，但角色外观没有刷新", whoName());
         else if (on && now) util::notify("%s: %s", whoName(), name.c_str());
-        else if (!on && !now) util::notify("%s took off %s", whoName(), name.c_str());
-        else if (on) util::notify("%s: the game didn't put on %s", whoName(), name.c_str());
-        else util::notify("%s can't go without %s (that slot stays filled)", whoName(), name.c_str());
+        else if (!on && !now) util::notify("%s 已脱下 %s", whoName(), name.c_str());
+        else if (on) util::notify("%s：游戏未能穿戴 %s", whoName(), name.c_str());
+        else util::notify("%s 无法卸下 %s（该栏位必须保留一件物品）", whoName(), name.c_str());
         ui::refresh();
     });
 }
 void takeAll() {
     jobs::post("Removing clothes", [] {
-        if (!reload()) return util::notify("Wardrobe unavailable: %s", g_cWhy.c_str());
+        if (!reload()) return util::notify("衣柜不可用：%s", g_cWhy.c_str());
         int n = 0;
         const std::vector<Owned> before = g_c.items;
         for (const Owned& o : before) {
@@ -373,7 +373,7 @@ void takeAll() {
         int still = 0;
         for (const Owned& o : g_c.items)
             if (o.worn && catalog(o.item)) ++still;
-        util::notify(built ? "%s: %d removed, %d still on" : "%s: %d removed in the wardrobe, but the character didn't rebuild",
+        util::notify(built ? "%s：已卸下 %d 件，仍穿戴 %d 件" : "%s：已从衣柜中卸下 %d 件，但角色外观未刷新",
                      whoName(), n, still);
         ui::refresh();
     });
@@ -383,10 +383,10 @@ void restoreStoryOutfit() {
         util::Ini ini;
         ini.load(outfitsPath());
         const std::string saved = ini.get(storyKey());
-        if (saved.empty()) return util::notify("No story outfit was replaced yet");
+        if (saved.empty()) return util::notify("尚未更换过剧情服装");
         vh::invoke<void>(kSetOutfit, charHash(), uint32_t(strtoul(saved.c_str(), nullptr, 16)));
         const bool built = game::rebuildStoryCharacter(charHash());
-        util::notify(built ? "%s is back in the story outfit" : "%s: the story outfit was set, but the character didn't rebuild", whoName());
+        util::notify(built ? "%s 已换回剧情服装" : "%s：已选用剧情服装，但角色外观未刷新", whoName());
         ui::refresh();
     });
 }
@@ -514,24 +514,24 @@ int buildMenu() {
         const std::string who = whoMale() ? "jason" : "lucia";
         const std::string orig = ini.get(who + "_original");
         m.action("原始服装", "What the character wore when you first opened the Wardrobe.", [orig] {
-            if (orig.empty()) return util::notify("No original outfit saved yet");
+            if (orig.empty()) return util::notify("尚未保存原始套装");
             applyList(orig, "the original outfit");
         });
         for (int s = 1; s <= 5; ++s) {
             const std::string key = util::fmt("%s_%d", who.c_str(), s), cur = ini.get(key);
             m.action(util::fmt("Wear Outfit %d", s), cur.empty() ? "Empty: save one first." : "Change into this saved outfit.",
-                     [cur, s] { if (cur.empty()) return util::notify("Outfit %d is empty", s); applyList(cur, util::fmt("outfit %d", s)); })
+                     [cur, s] { if (cur.empty()) return util::notify("套装 %d 为空", s); applyList(cur, util::fmt("outfit %d", s)); })
                 .val([cur] { return std::string(cur.empty() ? "empty" : "saved"); });
         }
         for (int s = 1; s <= 5; ++s) {
             const std::string key = util::fmt("%s_%d", who.c_str(), s);
             m.action(util::fmt("Save Current As Outfit %d", s), "Remember everything the character is wearing now.", [key, s] {
-                if (!reload()) return util::notify("Wardrobe unavailable");
+                if (!reload()) return util::notify("衣柜不可用");
                 util::Ini in2;
                 in2.load(outfitsPath());
                 in2.set(key, wornList());
                 saveOutfits(in2);
-                util::notify("Saved outfit %d", s);
+                util::notify("已保存套装 %d", s);
                 ui::refresh();
             });
         }

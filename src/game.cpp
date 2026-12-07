@@ -410,7 +410,7 @@ void transformTick(double now) {
         if (now - deadSince > 2.5 && !jobs::busy()) {
             deadSince = 0;
             jobs::post("Restoring your character", [] {
-                if (restoreOriginal()) util::notify("Your ped died: back to your story character");
+                if (restoreOriginal()) util::notify("该角色已死亡，已切回剧情主角");
             });
         }
     } else {

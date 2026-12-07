@@ -1341,7 +1341,7 @@ int buildMenu() {
             const bool cap = S.hideCapture;
             reset();
             if (cap) { S.hideCapture = true; ui::hideFromCapture(true); save(); }  // capture choice isn't a visual
-            util::notify("Visuals off");
+            util::notify("显示辅助已关闭");
         });
     return id;
 }

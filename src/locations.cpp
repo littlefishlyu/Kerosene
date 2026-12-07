@@ -94,7 +94,7 @@ void addRecent(int i) {
 
 void go(int i) {
     if (i < 0 || i >= int(g_locs.size())) return;
-    if (freecam::active()) return util::notify("Turn the freecam off first");
+    if (freecam::active()) return util::notify("请先关闭自由镜头");
     const Loc& l = g_locs[size_t(i)];
     const Vector3 d = target(l);
     const std::string name = l.name;
@@ -125,7 +125,7 @@ void go(int i) {
             WAIT(50);
         }
         game::teleport(e, game::vec(d.x, d.y, 5.f));
-        util::notify("%s: no ground found (water?), placed near sea level", name.c_str());
+        util::notify("%s：找不到地面（可能是水域），已放置在海平面附近", name.c_str());
     });
 }
 
@@ -312,21 +312,21 @@ int buildMenu() {
                 const Vector3 here = game::coords(game::mover());
                 const Vector3 was = target(l);
                 const float off = std::sqrt((here.x - was.x) * (here.x - was.x) + (here.y - was.y) * (here.y - was.y));
-                if (off > 1500.f) return util::notify("You're %.1f km from %s: go there first", off / 1000.f, l.name.c_str());
+                if (off > 1500.f) return util::notify("你距离目标还有 %.1f 公里。请先前往 %s", off / 1000.f, l.name.c_str());
                 l.fixed = true;
                 l.fx = here.x; l.fy = here.y; l.fz = here.z;
                 saveFixes();
                 calibrate();
-                util::notify("%s fixed (%.0f m from the map position). %d checked place%s now calibrate the rest.", l.name.c_str(), off,
-                             g_calPoints, g_calPoints == 1 ? "" : "s");
+                util::notify("已修正 %s（距地图标点 %.0f 米）。已用 %d 个实地核对的地点校准其余位置。", l.name.c_str(), off,
+                             g_calPoints);
             })
             .val([] { return g_last >= 0 ? g_locs[size_t(g_last)].name : std::string(); })
             .action("清除上次地点修正", "Back to its map position.", [] {
-                if (g_last < 0 || !g_locs[size_t(g_last)].fixed) return util::notify("The last location has no fix");
+                if (g_last < 0 || !g_locs[size_t(g_last)].fixed) return util::notify("上一个地点没有位置修正");
                 g_locs[size_t(g_last)].fixed = false;
                 saveFixes();
                 calibrate();
-                util::notify("Fix cleared");
+                util::notify("已清除地点修正");
             })
             .info("精准度", "Places checked in game (exact) and the calibration's mean error on them. Positions come from the "
                   "GTA VI Landmarks Data (CC BY 4.0) by gtadb.org and contributors.", [] {
@@ -334,7 +334,7 @@ int buildMenu() {
             })
             .action("重新加载地点", "Re-read locations.txt and locations_fixes.txt.", [] {
                 load();
-                util::notify("%zu locations loaded", g_locs.size());
+                util::notify("已加载 %zu 个地点", g_locs.size());
             })
             .info("总数", "Every place in locations.txt.", [] { return std::to_string(g_locs.size()); });
     };

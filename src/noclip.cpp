@@ -186,7 +186,7 @@ bool active() { return g_on; }
 void setActive(bool on) {
     if (on && freecam::active()) {
         g_want = false;
-        return util::notify("Turn the freecam off first");
+        return util::notify("请先关闭自由镜头");
     }
     g_want = on;
 }
@@ -213,11 +213,11 @@ void toggleRow(ui::Menu& m) {
 void tick(double now, float dt) {
     if (ui::keyPressed(ui::hotkey(ui::Hotkey::Noclip)) && !ui::textInputActive() && !ui::capturingKey()) {
         setActive(!g_want);
-        if (!freecam::active()) util::notify(g_want ? "Noclip on" : "Noclip off");
+        if (!freecam::active()) util::notify(g_want ? "穿墙模式已开启" : "穿墙模式已关闭");
     }
     if (g_want && freecam::active()) {  // the freecam (or Ghost Observer) took over
         g_want = false;
-        util::notify("Noclip off: the freecam is on");
+        util::notify("自由镜头开启，穿墙模式已关闭");
     }
     endLanding(now);
     if (g_want && !g_on) start();

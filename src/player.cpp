@@ -136,21 +136,21 @@ void buckChange(bool absolute) {
     const wallet::Result r = absolute ? wallet::set(amount, &before, &after, wallet::Bucket::Bank)
                                       : wallet::add(amount, &before, &after, wallet::Bucket::Bank);
     if (r == wallet::Result::Ok) {
-        util::notify("BuckMe %s -> %s. The game's bank screens show it once you open them", money(before).c_str(), money(after).c_str());
-        if (after < before + amount && !absolute) util::notify("BuckMe holds at most %s here", money(wallet::kBuckMeCap).c_str());
+        util::notify("BuckMe 余额从 %s 调整到 %s。打开银行界面即可查看", money(before).c_str(), money(after).c_str());
+        if (after < before + amount && !absolute) util::notify("BuckMe 在这里最多可存放 %s", money(wallet::kBuckMeCap).c_str());
     }
-    else if (r == wallet::Result::AtLimit) util::notify("BuckMe is already at %s", money(wallet::kBuckMeCap).c_str());
-    else util::notify("BuckMe not changed: %s", wallet::text(r));
+    else if (r == wallet::Result::AtLimit) util::notify("BuckMe 余额已经是 %s", money(wallet::kBuckMeCap).c_str());
+    else util::notify("BuckMe 余额未变更：%s", wallet::text(r));
 }
 void cashChange(bool absolute) {
     const int64_t amount = kCashSteps[std::max(0, std::min(g_cashIdx, int(sizeof kCashSteps / sizeof *kCashSteps) - 1))];
     int64_t before = 0, after = 0;
     const wallet::Result r = absolute ? wallet::set(amount, &before, &after) : wallet::add(amount, &before, &after);
     if (r == wallet::Result::Ok) {
-        util::notify("Cash %s -> %s. The game shows it after your next purchase or shop visit", money(before).c_str(), money(after).c_str());
-        if (after < before + amount && !absolute) util::notify("The wallet holds at most %s; bigger purchases come out of your BuckMe account", money(wallet::kWalletCap).c_str());
+        util::notify("现金从 %s 调整到 %s。下次购物或进入商店时会刷新显示", money(before).c_str(), money(after).c_str());
+        if (after < before + amount && !absolute) util::notify("钱包最多可持有 %s，金额更大的消费会从 BuckMe 账户扣款", money(wallet::kWalletCap).c_str());
     }
-    else util::notify("Cash not changed: %s", wallet::text(r));
+    else util::notify("现金未变更：%s", wallet::text(r));
 }
 }  // namespace
 
@@ -195,12 +195,12 @@ int buildMenu() {
         .toggle("永不通缉", &S.neverWanted, "将通缉等级及上限保持在零星。", changed(&State::neverWanted))
         .action("清除通缉", "清除当前的通缉等级。", [] {
             PLAYER::CLEAR_PLAYER_WANTED_LEVEL(game::me());
-            util::notify("Wanted level cleared");
+            util::notify("通缉已清除");
         })
         .integer("通缉等级", &S.wanted, 0, 5, 1, "%d stars", "Pick a level, then use Set Wanted Level.")
         .action("设置通缉等级", "清除当前通缉，再设为上方的等级。", [] {
             setWanted(S.wanted);
-            util::notify("Wanted level %d", PLAYER::GET_PLAYER_WANTED_LEVEL(game::me()));
+            util::notify("通缉等级：%d", PLAYER::GET_PLAYER_WANTED_LEVEL(game::me()));
         })
         .info("现金", "Your story character's wallet as the game's inventory reports it, refreshed twice a second. Add Cash and Set Cash "
               "below change it. n/a while it can't be read.", cashText).exp()
@@ -237,9 +237,9 @@ int buildMenu() {
         .toggle("无限耐力", &S.stamina, "冲刺时不会耗尽耐力。")
         .action("叫来另一位主角", "将另一名主角移到你面前。", [] {
             Ped o = PLAYER::VI_GET_SECONDARY_PLAYER_PED();
-            if (!game::exists(o)) return util::notify("The other character is not available");
+            if (!game::exists(o)) return util::notify("另一名主角当前不可用");
             game::teleport(o, game::offset(game::me(), 0, 2.5f, 0));
-            util::notify("Brought the other character");
+            util::notify("已叫来另一名主角");
         });
     return id;
 }

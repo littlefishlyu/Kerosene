@@ -37,9 +37,9 @@ bool shown(const models::Model& m) { return m.state >= 0 || g_showRejected; }
 
 void become(uint64_t key, const std::string& label) {
     jobs::post(("Changing model to " + label).c_str(), [key, label] {
-        if (!game::modelIsPed(key)) return util::notify("%s is not a ped model in this game build", label.c_str());
-        if (game::setPlayerModel(key)) util::notify("You are now %s", label.c_str());
-        else util::notify("The game didn't switch to %s (ViceHook.log)", label.c_str());
+        if (!game::modelIsPed(key)) return util::notify("当前游戏版本不包含人物模型 %s", label.c_str());
+        if (game::setPlayerModel(key)) util::notify("你现在是 %s", label.c_str());
+        else util::notify("游戏未能切换为 %s，详情见 ViceHook.log", label.c_str());
     });
 }
 
@@ -55,7 +55,7 @@ void spawnBeside(uint64_t key, const std::string& label) {
         util::log("ped spawn \"%s\": key 0x%016llX loaded %d ped %d", label.c_str(), (unsigned long long)key, loaded, game::modelIsPed(key));
         if (!game::modelIsPed(key)) {
             game::releaseModel(key);
-            return util::notify("%s is not a ped model in this game build", label.c_str());
+            return util::notify("当前游戏版本不包含人物模型 %s", label.c_str());
         }
         Ped me = game::me();
         if (!game::exists(me)) { game::releaseModel(key); return; }
@@ -73,7 +73,7 @@ void spawnBeside(uint64_t key, const std::string& label) {
             ok = game::createPed(key, pos, heading, &p);
         }
         game::releaseModel(key);
-        if (!ok || !game::exists(p)) return util::notify("Couldn't spawn %s (ViceHook.log)", label.c_str());
+        if (!ok || !game::exists(p)) return util::notify("无法生成 %s，详情见 ViceHook.log", label.c_str());
         ENTITY::SET_ENTITY_AS_MISSION_ENTITY(p, TRUE, TRUE);
         ENTITY::SET_ENTITY_HEADING(p, heading);
         if (dropPrev && game::exists(old) && old != p && old != game::me() && !bodyguards::isBodyguard(old)) {
@@ -84,7 +84,7 @@ void spawnBeside(uint64_t key, const std::string& label) {
         g_spawned.push_back(p);
         g_last = p;
         g_lastName = label;
-        util::notify("Spawned %s", label.c_str());
+        util::notify("已生成 %s", label.c_str());
     });
 }
 
@@ -200,8 +200,8 @@ int buildMenu() {
         .link("剧情角色", g_charMenu, "Jason, Lucia and the other persistent story characters.")
         .action("恢复原来的角色", "Back to your own story character, where you're standing now.", [] {
             jobs::post("Restoring your character", [] {
-                if (!game::transformed()) return util::notify("You're already your own character");
-                util::notify(game::restoreOriginal() ? "You're yourself again" : "Couldn't switch back (ViceHook.log)");
+                if (!game::transformed()) return util::notify("你已经在使用原来的角色");
+                util::notify(game::restoreOriginal() ? "已切回原来的角色" : "无法切回原角色，详情见 ViceHook.log");
             });
         })
         .info("当前模型", "The model you're playing as.", [] { return nameOf(game::modelOf(game::me())); });
@@ -250,7 +250,7 @@ int buildMenu() {
                 for (Ped p : g_spawned) deleteSpawned(p);
                 g_spawned.clear();
                 g_last = Ped{};
-                util::notify(n ? "Deleted %d spawned peds" : "No spawned peds to delete", n);
+                util::notify(n ? "已删除 %d 名生成的行人" : "没有可删除的已生成行人", n);
             })
             .val([] {
                 pruneSpawned();
@@ -295,18 +295,18 @@ int buildMenu() {
         ch.action("生成" + nm, "Spawn this story character next to you (only while the game has the character loaded).", [cc, nm] {
               jobs::post(("Spawning " + nm).c_str(), [cc, nm] {
                   Ped p = characterPed(cc);
-                  if (!game::exists(p)) return util::notify("%s isn't available at this point of the story", nm.c_str());
+                  if (!game::exists(p)) return util::notify("当前剧情阶段无法使用 %s", nm.c_str());
                   game::teleport(p, game::offset(game::me(), 0.f, 2.5f, 0.f));
-                  util::notify("%s is here", nm.c_str());
+                  util::notify("%s 已到达", nm.c_str());
               });
           }).exp();
         ch.action("变成" + nm, "Switch your model to this character's model.", [cc, nm] {
               jobs::post(("Becoming " + nm).c_str(), [cc, nm] {
                   Ped p = characterPed(cc);
                   uint64_t key = game::exists(p) ? game::modelOf(p) : 0;
-                  if (!key) return util::notify("%s isn't available at this point of the story", nm.c_str());
-                  if (game::setPlayerModel(key)) util::notify("You are now %s", nm.c_str());
-                  else util::notify("The game didn't switch to %s", nm.c_str());
+                  if (!key) return util::notify("当前剧情阶段无法使用 %s", nm.c_str());
+                  if (game::setPlayerModel(key)) util::notify("你现在是 %s", nm.c_str());
+                  else util::notify("游戏未能切换为 %s", nm.c_str());
               });
           }).exp();
     }

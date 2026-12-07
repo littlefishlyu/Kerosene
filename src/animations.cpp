@@ -46,7 +46,7 @@ std::vector<Ped> targets() {
             out.push_back(p);
             if (g_target == 1) break;
         }
-        if (out.empty()) util::notify("No peds nearby");
+        if (out.empty()) util::notify("附近没有行人");
     }
     return out;
 }
@@ -99,7 +99,7 @@ int buildMenu() {
         m.list("方式", &g_method, kMethods, "In place plays where they stand; At Your Position anchors the scenario there.");
         m.toggle("入场动作", &g_enter, "Play the scenario's intro (sitting down, lighting up...) instead of snapping into it.");
         m.action("重播上一次动作", "Play the last animation again.", [] {
-            if (!g_last) return util::notify("Nothing played yet");
+            if (!g_last) return util::notify("还没有播放过动作");
             play(g_last, g_lastName);
         }).val([] { return g_lastName.empty() ? std::string("-") : g_lastName; });
         m.action("随机动作", "Something different every time (people animations only).", [] {

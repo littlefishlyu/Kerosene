@@ -182,11 +182,11 @@ Cleared clearArea(float r, int what, int hops, bool log = false) {
 void clearNow() {
     const Cleared c = clearArea(kClearR[g_clearR], g_clearWhat, hopsFor(kClearR[g_clearR]), true);
     std::string kept = c.kept ? util::fmt(", kept %d (yours or story mission)", c.kept) : std::string();
-    if (g_clearWhat == 1) util::notify("Cleared %s: %d peds%s", kClearNames[g_clearR], c.peds, kept.c_str());
-    else if (g_clearWhat == 2) util::notify("Cleared %s: %d vehicles%s", kClearNames[g_clearR], c.vehs, kept.c_str());
-    else util::notify("Cleared %s: %d peds, %d vehicles%s", kClearNames[g_clearR], c.peds, c.vehs, kept.c_str());
+    if (g_clearWhat == 1) util::notify("已清理 %s：%d 名行人%s", kClearNames[g_clearR], c.peds, kept.c_str());
+    else if (g_clearWhat == 2) util::notify("已清理 %s：%d 辆载具%s", kClearNames[g_clearR], c.vehs, kept.c_str());
+    else util::notify("已清理 %s：%d 名行人、%d 辆载具%s", kClearNames[g_clearR], c.peds, c.vehs, kept.c_str());
     if (c.peds + c.vehs == 0 && c.kept > 0 && g_spareMission)
-        util::notify("Everything here counts as a story mission's: switch off Spare Story Missions to clear it");
+        util::notify("这里的对象都属于剧情任务。关闭「避开剧情任务」后才能清理");
     util::log("world: clear %s (%s): %d peds, %d vehicles removed, %d kept, game clear %s", kClearNames[g_clearR],
               kClearWhatNames[g_clearWhat], c.peds, c.vehs, c.kept,
               g_clearWhat == 0 && ui::settings.experimental ? "on" : "off");
@@ -343,7 +343,7 @@ int buildMission() {
                     double t = util::now();
                     if (t > g_failArmed) {
                         g_failArmed = t + 3.0;
-                        return util::notify("Press Force Mission Fail again within 3 s to confirm");
+                        return util::notify("在 3 秒内再次选择「强制任务失败」以确认");
                     }
                     g_failArmed = 0;
                     player::State before = player::state();
