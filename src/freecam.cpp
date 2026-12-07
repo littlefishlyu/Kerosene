@@ -227,18 +227,18 @@ void recoverAfterReload() {
 }
 
 int buildMenu() {
-    int id = ui::create("Creator & Freecam", "creator_freecam");
+    int id = ui::create("创作与自由镜头", "creator_freecam");
     ui::get(id)
-        .toggle("Ghost Observer Mode", &g_ghost,
+        .toggle("幽灵观察模式", &g_ghost,
                 "One click: freeze + invisible + everyone and police ignore you + detached freecam. Hotkey: Menu Settings > Hotkeys (F9 unless changed).",
                 [] { bool want = g_ghost; g_ghost = !want; ghost(want); })
-        .toggle("Detached Freecam", &g_wantOn,
+        .toggle("自由镜头", &g_wantOn,
                 "Fly the camera while your character stays put. WASD move, Space/E up, Ctrl/Q down, Shift fast, Alt slow, "
                 "mouse or arrows look, Z/X zoom. Pad: left stick, triggers. Uses a script camera when one renders (EXP), "
                 "otherwise no-clip.")
         .real("Flight Speed", &g_speed, 0.1f, 10.0f, 0.1f, "%.1fx", "Base speed 10 m/s times this. Hold to scroll fast.")
         .real("FOV", &g_fov, 10.f, 120.f, 1.f, "%.0f\xC2\xB0", "Freecam field of view (Z / X while flying).")
-        .action("Move Player to Camera", "Teleport your character to where the camera is.", [] {
+        .action("将玩家移至镜头位置", "Teleport your character to where the camera is.", [] {
             Vector3 p;
             if (!position(&p)) return util::notify("Freecam is off");
             bool was = g_mode == NOCLIP;
@@ -247,7 +247,7 @@ int buildMenu() {
             if (was) g_start = p;  // no-clip returns you to the start on exit: make that here
             util::notify("Moved to the camera");
         })
-        .info("Camera Mode", "Script camera (detached) or no-clip fallback.", [] {
+        .info("镜头模式", "Script camera (detached) or no-clip fallback.", [] {
             return g_mode == OFF ? std::string("off") : g_mode == SCRIPTCAM ? (g_verified ? "script camera" : "checking...") : "no-clip";
         });
     return id;

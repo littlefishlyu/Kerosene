@@ -254,7 +254,7 @@ std::pair<int, std::string> pedInfo(uint64_t key, const Handle& sample) {
         else if (c == "Gangs") cat = GANG;
         else if (c == "Ambient Female" || c == "Ambient Male" || c == "Service & Workers") cat = CIVIL;
         else if (c == "Animals") cat = ANIMAL;
-        else if (c == "Story Characters" || c == "Player & Protagonists") cat = STORY;
+        else if (c == "剧情角色" || c == "Player & Protagonists") cat = STORY;
         name = models::prettyName(m->name);
     }
     if (cat != ANIMAL && !engine::ped::isHuman(sample)) cat = ANIMAL;
@@ -1147,62 +1147,62 @@ int buildMenu() {
     auto sv = [] { save(); };
     auto colours = names(kColourNames, kColourCount);
 
-    const int pedM = ui::create("Ped ESP");
+    const int pedM = ui::create("行人标记");
     ui::get(pedM)
-        .toggle("Show Peds", &S.ped, "Boxes, labels and health over the peds around you that pass the filters below.", sv)
-        .integer("Max Distance", &S.pedDist, 10, 500, 10, "%d m", "Peds further away are not drawn. The game only has peds loaded within a few hundred metres, so very far settings find no more.", sv)
-        .integer("Max Peds Drawn", &S.pedMax, 1, 64, 1, "%d", "Only the nearest this many are drawn.", sv)
-        .toggle("Police & Law", &S.pedCat[POLICE], "Show police, security and other law peds.", sv)
-        .toggle("Gangs", &S.pedCat[GANG], "Show gang members.", sv)
-        .toggle("Civilians & Workers", &S.pedCat[CIVIL], "Show ambient people and service workers.", sv)
-        .toggle("Animals", &S.pedCat[ANIMAL], "Show animals: birds, dogs, fish and any other ped the game says isn't human.", sv)
-        .toggle("Story Characters", &S.pedCat[STORY], "Show story characters.", sv)
-        .toggle("Other Peds", &S.pedCat[OTHER], "Mission peds and people not in the lists.", sv)
-        .toggle("Your Bodyguards", &S.pedCat[GUARD], "Show the guards from the Bodyguards page.", sv)
-        .toggle("Only Hostile", &S.pedHostileOnly, "Only peds fighting you.", sv)
-        .toggle("Include Dead", &S.pedDead, "Also draw dead peds.", sv)
-        .toggle("Include Peds In Vehicles", &S.pedInVehicles, "Also draw drivers and passengers.", sv)
-        .list("Box", &S.pedBox, names(kBoxNames, 3), "A full box, corner brackets or none.", sv)
-        .toggle("Type", &S.pedType, "Police, Gang, Civilian... above the box (and \"hostile\" when fighting you).", sv)
-        .toggle("Model Name", &S.pedName, "The ped's model name, when it's in the list.", sv)
-        .toggle("Distance", &S.pedDistance, "Metres from you, beside the type.", sv)
-        .toggle("Health Bar", &S.pedHealth, "Green to red, left of the box.", sv)
-        .toggle("Tracer", &S.pedTracer, "A dotted line from the screen edge to the ped (origin in Colours & Style).", sv)
-        .toggle("Head Dot", &S.pedHead, "A dot at the head.", sv)
-        .toggle("Off-Screen Threat Arrows", &S.pedArrows, "Hostile peds you can't see show as a marker at the screen edge, toward them.", sv);
+        .toggle("显示行人", &S.ped, "Boxes, labels and health over the peds around you that pass the filters below.", sv)
+        .integer("最大距离", &S.pedDist, 10, 500, 10, "%d m", "Peds further away are not drawn. The game only has peds loaded within a few hundred metres, so very far settings find no more.", sv)
+        .integer("最大可显示行人数", &S.pedMax, 1, 64, 1, "%d", "Only the nearest this many are drawn.", sv)
+        .toggle("警察与执法人员", &S.pedCat[POLICE], "Show police, security and other law peds.", sv)
+        .toggle("帮派", &S.pedCat[GANG], "Show gang members.", sv)
+        .toggle("平民与工人", &S.pedCat[CIVIL], "Show ambient people and service workers.", sv)
+        .toggle("动物", &S.pedCat[ANIMAL], "Show animals: birds, dogs, fish and any other ped the game says isn't human.", sv)
+        .toggle("剧情角色", &S.pedCat[STORY], "Show story characters.", sv)
+        .toggle("其他行人", &S.pedCat[OTHER], "Mission peds and people not in the lists.", sv)
+        .toggle("你的保镖", &S.pedCat[GUARD], "Show the guards from the Bodyguards page.", sv)
+        .toggle("仅限敌对目标", &S.pedHostileOnly, "Only peds fighting you.", sv)
+        .toggle("包含死亡角色", &S.pedDead, "Also draw dead peds.", sv)
+        .toggle("包含车内角色", &S.pedInVehicles, "Also draw drivers and passengers.", sv)
+        .list("方框", &S.pedBox, names(kBoxNames, 3), "A full box, corner brackets or none.", sv)
+        .toggle("类型", &S.pedType, "Police, Gang, Civilian... above the box (and \"hostile\" when fighting you).", sv)
+        .toggle("模型名称", &S.pedName, "The ped's model name, when it's in the list.", sv)
+        .toggle("距离", &S.pedDistance, "Metres from you, beside the type.", sv)
+        .toggle("生命条", &S.pedHealth, "Green to red, left of the box.", sv)
+        .toggle("曳光轨迹", &S.pedTracer, "A dotted line from the screen edge to the ped (origin in Colours & Style).", sv)
+        .toggle("头部标记点", &S.pedHead, "A dot at the head.", sv)
+        .toggle("屏外威胁箭头", &S.pedArrows, "Hostile peds you can't see show as a marker at the screen edge, toward them.", sv);
 
-    const int vehM = ui::create("Vehicle ESP");
+    const int vehM = ui::create("载具标记");
     ui::get(vehM)
-        .toggle("Show Vehicles", &S.veh, "Boxes and labels over the vehicles around you that pass the filters below (not yours).", sv)
-        .integer("Max Distance", &S.vehDist, 10, 500, 10, "%d m", "Vehicles further away are not drawn.", sv)
-        .integer("Max Vehicles Drawn", &S.vehMax, 1, 48, 1, "%d", "Only the nearest this many are drawn.", sv)
-        .toggle("Cars, SUVs & Trucks", &S.vehCat[CARS], "Every road vehicle not listed below.", sv)
-        .toggle("Motorcycles & Bicycles", &S.vehCat[BIKES], "Two wheels.", sv)
-        .toggle("Helicopters & Planes", &S.vehCat[AIR], "Aircraft.", sv)
-        .toggle("Boats", &S.vehCat[BOATS], "Boats.", sv)
-        .toggle("Emergency & Military", &S.vehCat[EMERGENCY], "Police cars, ambulances, fire trucks, military.", sv)
-        .toggle("Trailers & Trains", &S.vehCat[TRAILERS], "Trailers, trains and carriages.", sv)
-        .list("Box", &S.vehBox, names(kBoxNames, 3), "A full box, corner brackets or none. Sized by the kind of vehicle and turned with it.", sv)
-        .toggle("Name", &S.vehName, "The vehicle's name.", sv)
-        .toggle("Distance", &S.vehDistance, "Metres from you.", sv)
-        .toggle("Health Bar", &S.vehHealth, "The vehicle's body health.", sv)
-        .toggle("Tracer", &S.vehTracer, "A dotted line from the screen edge to the vehicle.", sv);
+        .toggle("显示载具", &S.veh, "Boxes and labels over the vehicles around you that pass the filters below (not yours).", sv)
+        .integer("最大距离", &S.vehDist, 10, 500, 10, "%d m", "Vehicles further away are not drawn.", sv)
+        .integer("最大可显示载具数", &S.vehMax, 1, 48, 1, "%d", "Only the nearest this many are drawn.", sv)
+        .toggle("轿车、SUV 和卡车", &S.vehCat[CARS], "Every road vehicle not listed below.", sv)
+        .toggle("摩托车与自行车", &S.vehCat[BIKES], "Two wheels.", sv)
+        .toggle("直升机与飞机", &S.vehCat[AIR], "Aircraft.", sv)
+        .toggle("船只", &S.vehCat[BOATS], "Boats.", sv)
+        .toggle("应急与军用载具", &S.vehCat[EMERGENCY], "Police cars, ambulances, fire trucks, military.", sv)
+        .toggle("挂车与火车", &S.vehCat[TRAILERS], "Trailers, trains and carriages.", sv)
+        .list("方框", &S.vehBox, names(kBoxNames, 3), "A full box, corner brackets or none. Sized by the kind of vehicle and turned with it.", sv)
+        .toggle("名称", &S.vehName, "The vehicle's name.", sv)
+        .toggle("距离", &S.vehDistance, "Metres from you.", sv)
+        .toggle("生命条", &S.vehHealth, "The vehicle's body health.", sv)
+        .toggle("曳光轨迹", &S.vehTracer, "A dotted line from the screen edge to the vehicle.", sv);
 
-    const int wpM = ui::create("Waypoint Marker");
+    const int wpM = ui::create("导航点标记");
     ui::get(wpM)
-        .toggle("Show Waypoint", &S.wp, "A marker in the world where your map waypoint is.", sv)
-        .toggle("Distance", &S.wpDistance, "How far away it is.", sv)
-        .toggle("Off-Screen Arrow", &S.wpArrow, "When it's behind you or off screen, a marker at the screen edge points to it.", sv);
+        .toggle("显示导航点", &S.wp, "A marker in the world where your map waypoint is.", sv)
+        .toggle("距离", &S.wpDistance, "How far away it is.", sv)
+        .toggle("屏外方向箭头", &S.wpArrow, "When it's behind you or off screen, a marker at the screen edge points to it.", sv);
 
-    const int chM = ui::create("Crosshair");
+    const int chM = ui::create("准星");
     ui::get(chM)
-        .toggle("Show Crosshair", &S.ch, "Your own crosshair in the middle of the screen.", sv)
-        .list("Style", &S.chStyle, names(kChStyleNames, 5), "Dot, cross, cross with a dot, T-shape or square.", sv)
-        .integer("Size", &S.chSize, 1, 30, 1, "%d px", "Arm length.", sv)
-        .integer("Thickness", &S.chThick, 1, 6, 1, "%d px", "Line thickness.", sv)
-        .integer("Gap", &S.chGap, 0, 16, 1, "%d px", "Space in the middle.", sv)
-        .toggle("Outline", &S.chOutline, "A dark edge so it shows on bright scenes.", sv)
-        .toggle("Only When Aiming", &S.chAiming, "Only while you aim a weapon (IS_PLAYER_FREE_AIMING, not yet verified in GTA VI).", sv).exp();
+        .toggle("显示准星", &S.ch, "Your own crosshair in the middle of the screen.", sv)
+        .list("样式", &S.chStyle, names(kChStyleNames, 5), "Dot, cross, cross with a dot, T-shape or square.", sv)
+        .integer("大小", &S.chSize, 1, 30, 1, "%d px", "Arm length.", sv)
+        .integer("粗细", &S.chThick, 1, 6, 1, "%d px", "Line thickness.", sv)
+        .integer("间距", &S.chGap, 0, 16, 1, "%d px", "Space in the middle.", sv)
+        .toggle("轮廓", &S.chOutline, "A dark edge so it shows on bright scenes.", sv)
+        .toggle("仅在瞄准时", &S.chAiming, "Only while you aim a weapon (IS_PLAYER_FREE_AIMING, not yet verified in GTA VI).", sv).exp();
 
     auto labels = [](const GameName* t, int n) {
         std::vector<std::string> v;
@@ -1214,17 +1214,17 @@ int buildMenu() {
 
     // One page per kind: the game's style (colour and size), the icon, and a pulse.
     // A change re-makes those blips within a second (their look no longer matches).
-    const int lookM = ui::create("Blip Look");
+    const int lookM = ui::create("地图标记样式");
     for (int k = 0; k < MK_COUNT; ++k) {
         Settings::Look& L = S.mmLook[k];
         const int page = ui::create(kMmKinds[k].title);
         ui::get(page)
-            .list("Style", &L.style, styles,
+            .list("样式", &L.style, styles,
                   "The game's own blip style: its colour, size and default icon (colours as the game's blip data has them).", sv)
-            .list("Icon", &L.icon, icons,
+            .list("图标", &L.icon, icons,
                   kMmKinds[k].vehicle ? "The icon on the map. Car, Boat, Plane picks by the vehicle's type. Style's Own keeps the style's."
                                       : "The icon on the map. X is the game's dead-ped icon. Style's Own keeps the style's.", sv)
-            .toggle("Pulse", &L.pulse, "The blip pulses (the game's blip_modifier_pulse_forever; not yet tested in game).", sv).exp();
+            .toggle("闪动", &L.pulse, "The blip pulses (the game's blip_modifier_pulse_forever; not yet tested in game).", sv).exp();
         ui::get(lookM).link(kMmKinds[k].title, page, kMmKinds[k].desc, {});
         const int kk = k;
         ui::get(lookM).val([kk] {
@@ -1235,84 +1235,84 @@ int buildMenu() {
             return v;
         });
     }
-    ui::get(lookM).integer("Blip Size", &S.mmSize, 50, 200, 10, "%d%%",
+    ui::get(lookM).integer("地图标记大小", &S.mmSize, 50, 200, 10, "%d%%",
                            "Size of all of Kerosene's blips (SET_BLIP_SCALE; not yet tested in game). 100% is each style's own size.",
                            refreshed).exp();
 
-    const int mmM = ui::create("Game Minimap Blips");
+    const int mmM = ui::create("小地图标记");
     ui::get(mmM)
-        .toggle("Show On Game Minimap", &S.mm,
+        .toggle("在游戏小地图显示", &S.mm,
                 "Puts the peds and vehicles around you on the game's own minimap and pause map, as the game's blips, "
                 "following them. Uses the Ped ESP and Vehicle ESP type filters. They are part of the game's picture: "
                 "Hide From Capture can't hide them, Clean Recording Mode takes them off.", sv).exp()
-        .toggle("Peds", &S.mmPeds, "A blip on each ped that passes the Ped ESP type filters. Peds in a vehicle show as the vehicle's blip while Vehicles is on.", sv)
-        .toggle("Vehicles", &S.mmVehicles, "A blip on each vehicle that passes the Vehicle ESP filters (not yours), coloured by its driver: police, hostile.", sv)
-        .toggle("Dead Peds", &S.mmDead, "Dead peds get the Dead look (an X) instead of disappearing.", sv)
-        .toggle("Wrecked Vehicles", &S.mmWrecks, "Destroyed vehicles get the Wrecked Vehicles look.", sv)
-        .toggle("Only Hostile Peds", &S.mmHostileOnly, "Only peds fighting you.", sv)
-        .list("Range", &S.mmRange, names(kRangeNames, 4), "How far from you blips are kept.", sv)
-        .integer("Max Ped Blips", &S.mmMaxPeds, 1, 40, 1, "%d", "The nearest this many peds get a blip.", sv)
-        .integer("Max Vehicle Blips", &S.mmMaxVehs, 1, 30, 1, "%d", "The nearest this many vehicles get a blip.", sv)
-        .link("Blip Look", lookM, "Style (colour) and icon for people, police, hostile, bodyguards, dead, and each kind of vehicle.")
-        .info("Blips On The Map", "How many blips Kerosene has on the game's map now.",
+        .toggle("行人", &S.mmPeds, "A blip on each ped that passes the Ped ESP type filters. Peds in a vehicle show as the vehicle's blip while Vehicles is on.", sv)
+        .toggle("载具", &S.mmVehicles, "A blip on each vehicle that passes the Vehicle ESP filters (not yours), coloured by its driver: police, hostile.", sv)
+        .toggle("死亡角色", &S.mmDead, "Dead peds get the Dead look (an X) instead of disappearing.", sv)
+        .toggle("损毁载具", &S.mmWrecks, "Destroyed vehicles get the Wrecked Vehicles look.", sv)
+        .toggle("仅显示敌对角色", &S.mmHostileOnly, "Only peds fighting you.", sv)
+        .list("范围", &S.mmRange, names(kRangeNames, 4), "How far from you blips are kept.", sv)
+        .integer("最大行人标记数", &S.mmMaxPeds, 1, 40, 1, "%d", "The nearest this many peds get a blip.", sv)
+        .integer("最大载具标记数", &S.mmMaxVehs, 1, 30, 1, "%d", "The nearest this many vehicles get a blip.", sv)
+        .link("地图标记样式", lookM, "Style (colour) and icon for people, police, hostile, bodyguards, dead, and each kind of vehicle.")
+        .info("地图上的标记", "How many blips Kerosene has on the game's map now.",
               [] { return S.mm ? util::fmt("%d", int(g_mm.size())) : std::string("Off"); })
-        .action("Refresh Blips", "Takes Kerosene's blips off the map; they come back on the next scan.", [] { mmClear(); });
+        .action("刷新地图标记", "Takes Kerosene's blips off the map; they come back on the next scan.", [] { mmClear(); });
 
-    const int radarOvM = ui::create("Overlay Radar");
+    const int radarOvM = ui::create("叠加雷达");
     ui::get(radarOvM)
-        .toggle("Show Overlay Radar", &S.radar, "Kerosene's own square radar with the peds, vehicles and waypoint around you.", sv)
-        .list("Position", &S.radarPlace, names(kCornerNames, 4), "Which corner it sits in.", sv)
-        .list("Size", &S.radarSize, names(kRadarSizeNames, 3), "How big it is.", sv)
-        .list("Range", &S.radarRange, names(kRangeNames, 4), "Distance from the centre to the edge.", sv)
-        .toggle("Turn With Camera", &S.radarRotate, "On: up is where you look. Off: north is up.", sv)
-        .toggle("Peds", &S.radarPeds, "Peds as dots, with the Ped ESP filters and colours.", sv)
-        .toggle("Vehicles", &S.radarVehicles, "Vehicles as small bars, with the Vehicle ESP filters.", sv)
-        .toggle("Waypoint", &S.radarWaypoint, "Your waypoint, held on the edge when it's out of range.", sv);
+        .toggle("显示叠加雷达", &S.radar, "Kerosene's own square radar with the peds, vehicles and waypoint around you.", sv)
+        .list("位置", &S.radarPlace, names(kCornerNames, 4), "Which corner it sits in.", sv)
+        .list("大小", &S.radarSize, names(kRadarSizeNames, 3), "How big it is.", sv)
+        .list("范围", &S.radarRange, names(kRangeNames, 4), "Distance from the centre to the edge.", sv)
+        .toggle("随镜头旋转", &S.radarRotate, "On: up is where you look. Off: north is up.", sv)
+        .toggle("行人", &S.radarPeds, "Peds as dots, with the Ped ESP filters and colours.", sv)
+        .toggle("载具", &S.radarVehicles, "Vehicles as small bars, with the Vehicle ESP filters.", sv)
+        .toggle("导航点", &S.radarWaypoint, "Your waypoint, held on the edge when it's out of range.", sv);
 
-    const int radarM = ui::create("Radar");
+    const int radarM = ui::create("雷达");
     ui::get(radarM)
-        .toggle("Game Minimap Blips", &S.mm, "The peds and vehicles around you as blips on the game's own minimap and pause map.", sv).exp()
-        .link("Game Minimap Settings", mmM, "What gets a blip, how far, how many, and how they look.")
-        .toggle("Overlay Radar", &S.radar, "Kerosene's own square radar, drawn over the game.", sv)
-        .link("Overlay Radar Settings", radarOvM, "Position, size, range, rotation and what it shows.");
+        .toggle("小地图标记", &S.mm, "The peds and vehicles around you as blips on the game's own minimap and pause map.", sv).exp()
+        .link("游戏小地图设置", mmM, "What gets a blip, how far, how many, and how they look.")
+        .toggle("叠加雷达", &S.radar, "Kerosene's own square radar, drawn over the game.", sv)
+        .link("叠加雷达设置", radarOvM, "Position, size, range, rotation and what it shows.");
 
-    const int infoM = ui::create("Info Panel");
+    const int infoM = ui::create("信息面板");
     ui::get(infoM)
-        .toggle("Show Info Panel", &S.info, "A small panel with the lines below.", sv)
-        .list("Position", &S.infoPlace, names(kInfoPlaceNames, 4), "Where it sits. In the radar's corner it stacks with the radar.", sv)
-        .toggle("Coordinates", &S.infoCoords, "X, Y, Z.", sv)
-        .toggle("Heading", &S.infoHeading, "Degrees and compass direction.", sv)
-        .toggle("Speed", &S.infoSpeed, "Yours, or your vehicle's.", sv)
-        .list("Speed Units", &S.infoUnits, names(kUnitNames, 2), "mph or km/h.", sv)
-        .toggle("Game Time", &S.infoTime, "The in-game clock.", sv)
+        .toggle("显示信息面板", &S.info, "A small panel with the lines below.", sv)
+        .list("位置", &S.infoPlace, names(kInfoPlaceNames, 4), "Where it sits. In the radar's corner it stacks with the radar.", sv)
+        .toggle("坐标", &S.infoCoords, "X, Y, Z.", sv)
+        .toggle("朝向", &S.infoHeading, "Degrees and compass direction.", sv)
+        .toggle("速度", &S.infoSpeed, "Yours, or your vehicle's.", sv)
+        .list("速度单位", &S.infoUnits, names(kUnitNames, 2), "mph or km/h.", sv)
+        .toggle("游戏时间", &S.infoTime, "The in-game clock.", sv)
         .toggle("FPS", &S.infoFps, "Frames per second.", sv)
-        .toggle("Wanted Level", &S.infoWanted, "Your stars. EXP: the engine reads them with the player index, which the native table disputes; compare with the HUD.", sv).exp()
-        .toggle("Nearby Counts", &S.infoCounts, "Peds and vehicles within the ESP distances that pass the filters.", sv);
+        .toggle("通缉等级", &S.infoWanted, "Your stars. EXP: the engine reads them with the player index, which the native table disputes; compare with the HUD.", sv).exp()
+        .toggle("附近数量", &S.infoCounts, "Peds and vehicles within the ESP distances that pass the filters.", sv);
 
-    const int styleM = ui::create("Colours & Style");
+    const int styleM = ui::create("配色与样式");
     ui::get(styleM)
-        .list("Text Size", &S.textSize, names(kTextNames, 3), "Labels on the ESP, radar and info panel.", sv)
-        .integer("Line Thickness", &S.thick, 1, 4, 1, "%d px", "Boxes and tracers.", sv)
-        .integer("Opacity", &S.opacity, 20, 100, 5, "%d%%", "How solid everything is drawn.", sv)
-        .toggle("Outline", &S.outline, "Dark edges behind boxes and text so they read on any background.", sv)
-        .toggle("Fade With Distance", &S.fade, "Further things are drawn fainter.", sv)
-        .list("Tracer Origin", &S.tracerFrom, names(kTracerNames, 3), "Where tracers start.", sv)
-        .list("Police", &S.colPed[POLICE], colours, "Colour for police and law.", sv)
-        .list("Gangs", &S.colPed[GANG], colours, "Colour for gang members.", sv)
-        .list("Civilians", &S.colPed[CIVIL], colours, "Colour for ambient people and workers.", sv)
-        .list("Animals", &S.colPed[ANIMAL], colours, "Colour for animals.", sv)
-        .list("Story Characters", &S.colPed[STORY], colours, "Colour for story characters.", sv)
-        .list("Other Peds", &S.colPed[OTHER], colours, "Colour for everyone else.", sv)
-        .list("Bodyguards", &S.colPed[GUARD], colours, "Colour for your bodyguards.", sv)
-        .list("Hostile", &S.colHostile, colours, "Any ped fighting you, whatever its type.", sv)
-        .list("Vehicles", &S.colVeh, colours, "Colour for vehicles.", sv)
-        .list("Waypoint", &S.colWaypoint, colours, "Colour for the waypoint marker.", sv)
-        .list("Crosshair", &S.colCrosshair, colours, "Colour for the crosshair.", sv)
-        .list("Radar Frame", &S.colRadar, colours, "Colour for the radar's edge and your marker.", sv);
+        .list("文字大小", &S.textSize, names(kTextNames, 3), "Labels on the ESP, radar and info panel.", sv)
+        .integer("线条粗细", &S.thick, 1, 4, 1, "%d px", "Boxes and tracers.", sv)
+        .integer("不透明度", &S.opacity, 20, 100, 5, "%d%%", "How solid everything is drawn.", sv)
+        .toggle("轮廓", &S.outline, "Dark edges behind boxes and text so they read on any background.", sv)
+        .toggle("随距离淡出", &S.fade, "Further things are drawn fainter.", sv)
+        .list("曳光起点", &S.tracerFrom, names(kTracerNames, 3), "Where tracers start.", sv)
+        .list("警察", &S.colPed[POLICE], colours, "Colour for police and law.", sv)
+        .list("帮派", &S.colPed[GANG], colours, "Colour for gang members.", sv)
+        .list("平民", &S.colPed[CIVIL], colours, "Colour for ambient people and workers.", sv)
+        .list("动物", &S.colPed[ANIMAL], colours, "Colour for animals.", sv)
+        .list("剧情角色", &S.colPed[STORY], colours, "Colour for story characters.", sv)
+        .list("其他行人", &S.colPed[OTHER], colours, "Colour for everyone else.", sv)
+        .list("保镖", &S.colPed[GUARD], colours, "Colour for your bodyguards.", sv)
+        .list("敌对角色", &S.colHostile, colours, "Any ped fighting you, whatever its type.", sv)
+        .list("载具", &S.colVeh, colours, "Colour for vehicles.", sv)
+        .list("导航点", &S.colWaypoint, colours, "Colour for the waypoint marker.", sv)
+        .list("准星", &S.colCrosshair, colours, "Colour for the crosshair.", sv)
+        .list("雷达边框", &S.colRadar, colours, "Colour for the radar's edge and your marker.", sv);
 
-    const int recM = ui::create("Recording & Capture");
+    const int recM = ui::create("录制与截图");
     ui::get(recM)
-        .toggle("Hide From Capture", &S.hideCapture,
+        .toggle("录制时隐藏", &S.hideCapture,
                 "You still see the menu and visuals, but screen recordings, display capture (OBS), screenshots and screen "
                 "sharing don't. Windows 10 2004 or later. OBS Game Capture never records Kerosene anyway: it draws in its own window.",
                 [] { ui::hideFromCapture(S.hideCapture); save(); })
@@ -1322,22 +1322,22 @@ int buildMenu() {
             if (!S.hideCapture) return std::string();
             return std::string(st == 1 ? "Hidden" : st == -1 ? "Refused" : "Waiting");
         })
-        .toggle("Show In Clean Mode", &S.showInClean,
+        .toggle("纯净录制模式下显示", &S.showInClean,
                 "Keep drawing the visuals while Clean Recording Mode is on. Use it with Hide From Capture, or they will be recorded.", sv)
-        .info("Clean Recording Mode", "Hides everything Kerosene draws (menu closed). Switch it with its hotkey or in Menu Settings.",
+        .info("纯净录制模式", "Hides everything Kerosene draws (menu closed). Switch it with its hotkey or in Menu Settings.",
               [] { return std::string(ui::settings.cleanMode ? "On" : "Off") + "  (" + ui::keyName(ui::hotkey(ui::Hotkey::CleanMode)) + ")"; });
 
-    const int id = ui::create("Visuals");
+    const int id = ui::create("显示辅助");
     ui::get(id)
-        .link("Ped ESP", pedM, "Boxes, type, name, distance, health and tracers over the peds you choose.")
-        .link("Vehicle ESP", vehM, "Boxes, names and distance over the vehicles you choose.")
-        .link("Waypoint Marker", wpM, "Your map waypoint in the world, with distance.")
-        .link("Crosshair", chM, "Your own crosshair: style, size, gap, colour.")
-        .link("Radar", radarM, "Peds and vehicles on the game's own minimap as blips, and Kerosene's overlay radar.")
-        .link("Info Panel", infoM, "Coordinates, heading, speed, game time, FPS.")
-        .link("Colours & Style", styleM, "Colours by type, text size, thickness, opacity.")
-        .link("Recording & Capture", recM, "Hide From Capture, and visuals in Clean Recording Mode.")
-        .action("Turn All Visuals Off", "Switches every visual off (your settings stay).", [] {
+        .link("行人标记", pedM, "Boxes, type, name, distance, health and tracers over the peds you choose.")
+        .link("载具标记", vehM, "Boxes, names and distance over the vehicles you choose.")
+        .link("导航点标记", wpM, "Your map waypoint in the world, with distance.")
+        .link("准星", chM, "Your own crosshair: style, size, gap, colour.")
+        .link("雷达", radarM, "Peds and vehicles on the game's own minimap as blips, and Kerosene's overlay radar.")
+        .link("信息面板", infoM, "Coordinates, heading, speed, game time, FPS.")
+        .link("配色与样式", styleM, "Colours by type, text size, thickness, opacity.")
+        .link("录制与截图", recM, "Hide From Capture, and visuals in Clean Recording Mode.")
+        .action("关闭所有显示辅助", "Switches every visual off (your settings stay).", [] {
             const bool cap = S.hideCapture;
             reset();
             if (cap) { S.hideCapture = true; ui::hideFromCapture(true); save(); }  // capture choice isn't a visual

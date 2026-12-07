@@ -198,13 +198,13 @@ void off() {
 
 void toggleRow(ui::Menu& m) {
     loadPrefs();
-    m.toggle("Noclip", &g_want,
+    m.toggle("穿墙飞行", &g_want,
              "Fly through anything, on foot or in a vehicle (the vehicle comes with you). You and your vehicle turn "
              "see-through; switch it off and you're released right where you are. WASD move (where the camera looks), "
              "Space/E up, Ctrl/Q down, Shift fast, Alt slow. Pad: left stick, triggers. Hotkey: Menu Settings > Hotkeys.",
              [] { setActive(g_want); })
         .real("Noclip Speed", &g_speed, 0.1f, 10.0f, 0.1f, "%.1fx", "Base speed 10 m/s times this. Shift x4, Alt x0.25.", [] { savePrefs(); })
-        .integer("Noclip Transparency", &g_transp, 0, 100, 10, "%d%%", "How see-through you and your vehicle are while flying. 0: solid.", [] {
+        .integer("穿墙模式透明度", &g_transp, 0, 100, 10, "%d%%", "How see-through you and your vehicle are while flying. 0: solid.", [] {
             savePrefs();
             if (g_on) g_nextAlpha = 0;
         });

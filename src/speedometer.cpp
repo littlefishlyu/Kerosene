@@ -133,23 +133,23 @@ void load() {
 }
 
 int buildMenu() {
-    const int id = ui::create("Speedometer", "speedometer");
+    const int id = ui::create("速度表", "speedometer");
     ui::get(id)
-        .toggle("Show Speedometer", &g_on, "Your vehicle's speed on screen while you drive. Saved automatically.", [] {
+        .toggle("显示速度表", &g_on, "Your vehicle's speed on screen while you drive. Saved automatically.", [] {
             if (!g_on) g_have = false;
             save();
         })
-        .list("Units", &g_units, std::vector<std::string>(kUnitNames, kUnitNames + UNIT_COUNT),
+        .list("单位", &g_units, std::vector<std::string>(kUnitNames, kUnitNames + UNIT_COUNT),
               "Miles per hour, kilometres per hour or metres per second.", [] { save(); })
-        .list("Position", &g_place, std::vector<std::string>(kPlaceNames, kPlaceNames + PLACE_COUNT),
+        .list("位置", &g_place, std::vector<std::string>(kPlaceNames, kPlaceNames + PLACE_COUNT),
               "Where the speedometer sits on screen.", [] { save(); })
-        .info("Peak Speed", "The highest speed in the vehicle you're in. Starts again when you change vehicles.",
+        .info("最高速度", "The highest speed in the vehicle you're in. Starts again when you change vehicles.",
               [] { return g_have ? inUnits(g_peak) + " " + kUnitNames[g_units] : std::string("-"); })
-        .action("Reset Peak Speed", "Start the peak again, e.g. before testing a top speed change.", [] {
+        .action("重置最高速度", "Start the peak again, e.g. before testing a top speed change.", [] {
             g_peak = 0;
             util::notify("Peak speed reset");
         })
-        .info("Speed Check",
+        .info("速度检查",
               "The game's speed next to the speed measured from how far the vehicle actually moved in the last half "
               "second. On a straight road they match within a few percent; corners and bumps read a little low. "
               "Slow motion makes 'moved' read low too (the game's speed is per game second).",

@@ -400,7 +400,7 @@ void search(int menuId) {
 
 void header(ui::Menu& m) {
     if (!g_cOk) {
-        m.info("Wardrobe", g_cWhy.empty() ? "Not read yet." : g_cWhy, [] { return std::string("unavailable"); });
+        m.info("衣柜", g_cWhy.empty() ? "Not read yet." : g_cWhy, [] { return std::string("unavailable"); });
     }
 }
 
@@ -426,39 +426,39 @@ void addCategories(ui::Menu& m, int group) {
 }  // namespace
 
 int buildMenu() {
-    int id = ui::create("Wardrobe", "wardrobe");
-    int clothing = ui::create("Clothing", "wardrobe_clothing");
-    int body = ui::create("Hair & Body", "wardrobe_body");
-    g_catMenu = ui::create("Category", "wardrobe_category");
-    g_wearingMenu = ui::create("Wearing Now", "wardrobe_wearing");
-    g_outfitsMenu = ui::create("Outfits", "wardrobe_outfits");
+    int id = ui::create("衣柜", "wardrobe");
+    int clothing = ui::create("服装", "wardrobe_clothing");
+    int body = ui::create("发型与身体", "wardrobe_body");
+    g_catMenu = ui::create("类别", "wardrobe_category");
+    g_wearingMenu = ui::create("当前穿戴", "wardrobe_wearing");
+    g_outfitsMenu = ui::create("套装", "wardrobe_outfits");
 
     ui::get(id).rebuild = [clothing, body](ui::Menu& m) {
         reload();
         if (g_cOk) rememberOriginal();
         header(m);
         static const std::vector<std::string> kWho = {"Automatic", "Jason", "Lucia"};
-        m.list("Character", &g_who, kWho, "Whose wardrobe: automatic is the story character you are (or were before a model change).",
+        m.list("角色", &g_who, kWho, "Whose wardrobe: automatic is the story character you are (or were before a model change).",
                [] { ui::refresh(); })
             .val([] { return std::string(whoName()); });
-        m.link("Wearing Now", g_wearingMenu, "Everything the character has on. Select an item to take it off.")
+        m.link("当前穿戴", g_wearingMenu, "Everything the character has on. Select an item to take it off.")
             .val([] { int n = 0; for (auto& o : g_c.items) n += o.worn; return util::fmt("%d", n); });
-        m.action("Take Off Everything", "Remove every clothing, hair and cosmetic piece. The body stays. Required slots may fill themselves back in.",
+        m.action("脱下全部服饰", "Remove every clothing, hair and cosmetic piece. The body stays. Required slots may fill themselves back in.",
                  [] { takeAll(); });
-        m.link("Clothing", clothing, "Every top, jacket, pair of pants, shoes, hat, glasses, jewellery... Select any piece to put it on, owned or not.");
-        m.link("Hair & Body", body, "Hairstyles, hair colour, facial hair, makeup, nails, tattoos, piercings, grills. Select any one to put it on.");
-        m.link("Outfits", g_outfitsMenu, "Save what you're wearing, change back, or go back to the original outfit.");
-        m.action("Restore Story Outfit", "Put back the mission outfit that was on before the first wardrobe change (the prison jumpsuit, for example).",
+        m.link("服装", clothing, "Every top, jacket, pair of pants, shoes, hat, glasses, jewellery... Select any piece to put it on, owned or not.");
+        m.link("发型与身体", body, "Hairstyles, hair colour, facial hair, makeup, nails, tattoos, piercings, grills. Select any one to put it on.");
+        m.link("套装", g_outfitsMenu, "Save what you're wearing, change back, or go back to the original outfit.");
+        m.action("还原剧情服装", "Put back the mission outfit that was on before the first wardrobe change (the prison jumpsuit, for example).",
                  [] { restoreStoryOutfit(); });
-        m.toggle("Wardrobe Items Only", &g_ownedOnly, "On: list what the character owns. Off: the whole catalog. Selecting a piece adds it if needed, then puts it on or takes it off.",
+        m.toggle("仅显示已拥有的服装", &g_ownedOnly, "On: list what the character owns. Off: the whole catalog. Selecting a piece adds it if needed, then puts it on or takes it off.",
                  [] {});
-        m.toggle("Both Genders", &g_allGenders, "Also list items tagged for the other gender (they may not fit).", [] {});
-        m.info("Items Owned", "Clothing and cosmetic items in the character's wardrobe.",
+        m.toggle("显示所有性别", &g_allGenders, "Also list items tagged for the other gender (they may not fit).", [] {});
+        m.info("已拥有物品", "Clothing and cosmetic items in the character's wardrobe.",
                [] { return g_cOk ? util::fmt("%zu", g_c.items.size()) : std::string("-"); });
-        m.info("Note", "Putting a piece on or taking it off updates the wardrobe, drops a mission outfit that would hide the change, "
+        m.info("说明", "Putting a piece on or taking it off updates the wardrobe, drops a mission outfit that would hide the change, "
                "and respawns the character so the new clothes show. The first mission outfit is kept for Restore Story Outfit.",
                [] { return std::string("EXP"); });
-        m.info("Catalog", "Clothing and cosmetics the game sells, with names from its own text tables.",
+        m.info("目录", "Clothing and cosmetics the game sells, with names from its own text tables.",
                [] { return util::fmt("%d items", kItemCount); });
     };
     ui::get(clothing).rebuild = [](ui::Menu& m) { reload(); header(m); addCategories(m, 0); };
@@ -468,8 +468,8 @@ int buildMenu() {
         if (g_cat < 0 || g_cat >= kCatCount) return;
         reload();
         m.title = kCats[g_cat].name;
-        m.action("Search in " + m.title, "Filter by name or colour.", [] { search(ui::currentMenu()); });
-        if (!m.filter.empty()) m.action("Clear Search", "Show the whole category.", [] { ui::get(ui::currentMenu()).filter.clear(); ui::refresh(); });
+        m.action("搜索：" + m.title, "Filter by name or colour.", [] { search(ui::currentMenu()); });
+        if (!m.filter.empty()) m.action("清除搜索", "Show the whole category.", [] { ui::get(ui::currentMenu()).filter.clear(); ui::refresh(); });
         const std::string f = util::lower(m.filter);
         const std::string catName = kCats[g_cat].name;
         for (int i = 0; i < kItemCount; ++i) {
@@ -513,7 +513,7 @@ int buildMenu() {
         ini.load(outfitsPath());
         const std::string who = whoMale() ? "jason" : "lucia";
         const std::string orig = ini.get(who + "_original");
-        m.action("Original Outfit", "What the character wore when you first opened the Wardrobe.", [orig] {
+        m.action("原始服装", "What the character wore when you first opened the Wardrobe.", [orig] {
             if (orig.empty()) return util::notify("No original outfit saved yet");
             applyList(orig, "the original outfit");
         });

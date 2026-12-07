@@ -111,7 +111,7 @@ void go(int i) {
                 if (t >= 200 && ENTITY::HAS_COLLISION_LOADED_AROUND_ENTITY(e)) break;
                 WAIT(50);
             }
-            return util::notify("Teleported to %s", name.c_str());
+            return util::notify("已传送到 %s", name.c_str());
         }
         for (int t = 0; t < 5000; t += 50) {
             STREAMING::REQUEST_COLLISION_AT_COORD(game::vec(d.x, d.y, 800.f));
@@ -119,7 +119,7 @@ void go(int i) {
             if (game::groundZ(d, &z)) {
                 game::teleport(e, game::vec(d.x, d.y, z + 1.0f));
                 util::log("locations: %s -> %.1f %.1f, ground %.1f", name.c_str(), d.x, d.y, z);
-                return util::notify("Teleported to %s", name.c_str());
+                return util::notify("已传送到 %s", name.c_str());
             }
             game::teleport(e, game::vec(d.x, d.y, 800.f));  // hold high while the area loads
             WAIT(50);
@@ -174,11 +174,11 @@ void rebuildList(ui::Menu& m) {
         break;
     case SEARCH:
         m.title = "Search Locations";
-        m.action("Search...", "Type part of a name, street or area, e.g. \"ocean beach\" or \"gas\".", [] { searchPrompt(); })
+        m.action("搜索…", "Type part of a name, street or area, e.g. \"ocean beach\" or \"gas\".", [] { searchPrompt(); })
             .val([] { return g_search.empty() ? std::string("(type)") : "\"" + g_search + "\""; });
         if (q.empty()) return;
         for (size_t i = 0; i < g_locs.size(); ++i) if (g_locs[i].key.find(q) != std::string::npos) idx.push_back(int(i));
-        if (idx.empty()) { m.info("No matches", "Nothing in locations.txt matches that."); return; }
+        if (idx.empty()) { m.info("无匹配结果", "Nothing in locations.txt matches that."); return; }
         break;
     case NEAREST: {
         m.title = "Nearest to You";
@@ -196,7 +196,7 @@ void rebuildList(ui::Menu& m) {
     }
     case RECENT:
         m.title = "Recent";
-        if (g_recent.empty()) { m.info("Nothing yet", "Places you teleport to this session show up here."); return; }
+        if (g_recent.empty()) { m.info("暂无内容", "Places you teleport to this session show up here."); return; }
         for (int i : g_recent) addRow(m, i, g_locs[size_t(i)].sub);
         return;
     }
@@ -262,11 +262,11 @@ void load() {
 int menuId() { return g_root; }
 
 int buildMenu() {
-    g_root = ui::create("Locations", "locations");
-    g_regionsMenu = ui::create("By Region", "locations_region");
-    g_subMenu = ui::create("Region", "locations_region");
-    g_catsMenu = ui::create("By Category", "locations_category");
-    g_list = ui::create("Locations", "locations");
+    g_root = ui::create("地点", "locations");
+    g_regionsMenu = ui::create("按地区", "locations_region");
+    g_subMenu = ui::create("地区", "locations_region");
+    g_catsMenu = ui::create("按类别", "locations_category");
+    g_list = ui::create("地点", "locations");
     ui::get(g_list).rebuild = rebuildList;
 
     ui::get(g_regionsMenu).rebuild = [](ui::Menu& m) {
@@ -296,18 +296,18 @@ int buildMenu() {
         }
     };
     ui::get(g_root).rebuild = [](ui::Menu& m) {
-        m.link("Search All Locations", g_list, "Find any of them by name, street or area.", [] { g_kind = SEARCH; })
-            .link("Nearest to You", g_list, "The 40 closest places, with distances.", [] { g_kind = NEAREST; })
-            .link("Recent", g_list, "Where you've teleported this session.", [] { g_kind = RECENT; })
-            .link("By Region", g_regionsMenu, "Vice City and Vice Beach by district, the towns, the counties, the keys.")
-            .link("By Category", g_catsMenu, "Hotels, food, shops, gas stations, transport, landmarks and more.")
-            .link("Interiors", g_list, "Buildings with an interior. You land at the building (often the roof) until its spot is fixed.",
+        m.link("搜索所有地点", g_list, "Find any of them by name, street or area.", [] { g_kind = SEARCH; })
+            .link("离你最近", g_list, "The 40 closest places, with distances.", [] { g_kind = NEAREST; })
+            .link("最近使用", g_list, "Where you've teleported this session.", [] { g_kind = RECENT; })
+            .link("按地区", g_regionsMenu, "Vice City and Vice Beach by district, the towns, the counties, the keys.")
+            .link("按类别", g_catsMenu, "Hotels, food, shops, gas stations, transport, landmarks and more.")
+            .link("室内地点", g_list, "Buildings with an interior. You land at the building (often the roof) until its spot is fixed.",
                   [] { g_kind = INTERIORS; })
             .val([] { return std::to_string(countIf([](const Loc& l) { return l.flags.find("enterable") != std::string::npos; })); })
-            .action("Fix Last Location",
+            .action("修正上次地点",
                     "Landed off? Go to the right spot (on foot or in your vehicle), then press this: it becomes that place's exact "
                     "spot, height included, and recalibrates every other place. Saved to locations_fixes.txt.", [] {
-                if (g_last < 0) return util::notify("Teleport to a location first");
+                if (g_last < 0) return util::notify("请先传送到一个地点");
                 Loc& l = g_locs[size_t(g_last)];
                 const Vector3 here = game::coords(game::mover());
                 const Vector3 was = target(l);
@@ -321,22 +321,22 @@ int buildMenu() {
                              g_calPoints, g_calPoints == 1 ? "" : "s");
             })
             .val([] { return g_last >= 0 ? g_locs[size_t(g_last)].name : std::string(); })
-            .action("Clear Fix for Last Location", "Back to its map position.", [] {
+            .action("清除上次地点修正", "Back to its map position.", [] {
                 if (g_last < 0 || !g_locs[size_t(g_last)].fixed) return util::notify("The last location has no fix");
                 g_locs[size_t(g_last)].fixed = false;
                 saveFixes();
                 calibrate();
                 util::notify("Fix cleared");
             })
-            .info("Accuracy", "Places checked in game (exact) and the calibration's mean error on them. Positions come from the "
+            .info("精准度", "Places checked in game (exact) and the calibration's mean error on them. Positions come from the "
                   "GTA VI Landmarks Data (CC BY 4.0) by gtadb.org and contributors.", [] {
                 return g_calPoints ? util::fmt("%d checked, ~%.0f m", g_calPoints, g_calError) : std::string("map positions");
             })
-            .action("Reload Locations", "Re-read locations.txt and locations_fixes.txt.", [] {
+            .action("重新加载地点", "Re-read locations.txt and locations_fixes.txt.", [] {
                 load();
                 util::notify("%zu locations loaded", g_locs.size());
             })
-            .info("Total", "Every place in locations.txt.", [] { return std::to_string(g_locs.size()); });
+            .info("总数", "Every place in locations.txt.", [] { return std::to_string(g_locs.size()); });
     };
     return g_root;
 }

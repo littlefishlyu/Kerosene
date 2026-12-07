@@ -74,7 +74,7 @@ void waypoint() {
             float z = 0;
             if (game::groundZ(d, &z)) {
                 game::teleport(e, game::vec(d.x, d.y, z + 1.0f));
-                return util::notify("Teleported to the waypoint");
+                return util::notify("已传送到导航点");
             }
             game::teleport(e, game::vec(d.x, d.y, 800.f));
             WAIT(50);
@@ -120,12 +120,12 @@ void load() {
 }
 
 int buildMenu() {
-    g_listMenu = ui::create("Saved Locations", "saved_locations");
-    g_markMenu = ui::create("Bookmark", "bookmark");
+    g_listMenu = ui::create("已保存地点", "saved_locations");
+    g_markMenu = ui::create("收藏地点", "bookmark");
 
     ui::get(g_listMenu).rebuild = [](ui::Menu& m) {
-        m.link("Locations", locations::menuId(), "1,400+ named places in Leonida: search, nearest, by region or category.");
-        m.action("Save Current Location...", "Name it, and it's saved to bookmarks.txt (vehicle position when driving).", [] {
+        m.link("地点", locations::menuId(), "1,400+ named places in Leonida: search, nearest, by region or category.");
+        m.action("保存当前位置…", "Name it, and it's saved to bookmarks.txt (vehicle position when driving).", [] {
              ui::textInput("Name this location:", util::fmt("Spot %zu", g_marks.size() + 1), [](const std::string& s) {
                  Entity e = game::mover();
                  g_marks.push_back({clean(s), game::coords(e), game::heading(e)});
@@ -134,7 +134,7 @@ int buildMenu() {
                  ui::refresh();
              });
          })
-            .action("Save Camera Location...", "Save where the freecam is (freecam must be on).", [] {
+            .action("保存镜头位置…", "Save where the freecam is (freecam must be on).", [] {
                 Vector3 p;
                 if (!freecam::position(&p)) return util::notify("Turn the freecam on first");
                 ui::textInput("Name this camera spot:", util::fmt("Shot %zu", g_marks.size() + 1), [p](const std::string& s) {
@@ -144,8 +144,8 @@ int buildMenu() {
                     ui::refresh();
                 });
             })
-            .action("Teleport to Waypoint", "Waits for the ground to load before dropping you.", [] { waypoint(); })
-            .action("Undo Last Teleport", "Go back to where you were before your last teleport (waypoint, bookmark, coordinates, "
+            .action("传送到导航点", "等待地面加载后再完成传送。", [] { waypoint(); })
+            .action("撤销上次传送", "Go back to where you were before your last teleport (waypoint, bookmark, coordinates, "
                     "Go to Ped, Move Player to Camera, teleport gun). Press again to keep going back, up to 10 jumps.",
                     [] { undoTeleport(); })
             .val([] {
@@ -153,14 +153,14 @@ int buildMenu() {
                 const float d = game::dist(game::coords(game::mover()), g_undo.back().pos);
                 return d < 1000.f ? util::fmt("%.0f m back", d) : util::fmt("%.1f km back", d / 1000.f);
             })
-            .action("Go to Coordinates...", "Type X Y Z (spaces or commas).", [] {
+            .action("前往指定坐标…", "Type X Y Z (spaces or commas).", [] {
                 ui::textInput("Coordinates X Y Z:", "", [](const std::string& s) {
                     Vector3 p;
                     if (!parseXYZ(s, &p)) return util::notify("Type three numbers, e.g. 120.5 -340 21");
                     teleportTo(p, 0.f, false);
                 });
             })
-            .info("Current Position", "Where you are now.", [] {
+            .info("当前位置", "Where you are now.", [] {
                 Vector3 p = game::coords(game::mover());
                 return util::fmt("%.1f  %.1f  %.1f", p.x, p.y, p.z);
             });
@@ -177,25 +177,25 @@ int buildMenu() {
     ui::get(g_markMenu).rebuild = [](ui::Menu& m) {
         if (g_sel < 0 || g_sel >= int(g_marks.size())) return;
         m.title = g_marks[size_t(g_sel)].name;
-        m.action("Teleport Here", "Go to this bookmark (your vehicle comes with you).", [] {
+        m.action("传送到这里", "传送到此收藏地点，当前载具也会一起移动。", [] {
              const Mark& mk = g_marks[size_t(g_sel)];
              teleportTo(mk.pos, mk.heading, true);
          })
-            .action("Rename...", "Give it a new name.", [] {
+            .action("重命名…", "Give it a new name.", [] {
                 ui::textInput("New name:", g_marks[size_t(g_sel)].name, [](const std::string& s) {
                     g_marks[size_t(g_sel)].name = clean(s);
                     save();
                     ui::refresh();
                 });
             })
-            .action("Overwrite With Current Position", "Replace its coordinates with where you are now.", [] {
+            .action("用当前位置覆盖", "Replace its coordinates with where you are now.", [] {
                 Entity e = game::mover();
                 g_marks[size_t(g_sel)].pos = game::coords(e);
                 g_marks[size_t(g_sel)].heading = game::heading(e);
                 save();
                 util::notify("Updated \"%s\"", g_marks[size_t(g_sel)].name.c_str());
             })
-            .action("Delete", "Press twice to delete this bookmark.", [] {
+            .action("删除", "Press twice to delete this bookmark.", [] {
                 double t = util::now();
                 if (t > g_deleteArmed) { g_deleteArmed = t + 3.0; return util::notify("Press Delete again to confirm"); }
                 g_deleteArmed = 0;
@@ -206,7 +206,7 @@ int buildMenu() {
                 util::notify("Deleted \"%s\"", n.c_str());
                 ui::pop();
             })
-            .info("Coordinates", "", [] {
+            .info("坐标", "", [] {
                 if (g_marks.empty()) return std::string();
                 const Mark& mk = g_marks[size_t(std::max(0, std::min(g_sel, int(g_marks.size()) - 1)))];
                 return util::fmt("%.2f  %.2f  %.2f", mk.pos.x, mk.pos.y, mk.pos.z);

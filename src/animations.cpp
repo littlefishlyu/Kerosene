@@ -89,26 +89,26 @@ void search(int menuId) {
 }  // namespace
 
 int buildMenu() {
-    int id = ui::create("Animations", "animations");
-    g_groupMenu = ui::create("Animations", "anim_group");
-    g_searchMenu = ui::create("Search Animations", "anim_search");
+    int id = ui::create("动作", "animations");
+    g_groupMenu = ui::create("动作", "anim_group");
+    g_searchMenu = ui::create("搜索动作", "anim_search");
 
     ui::get(id).rebuild = [](ui::Menu& m) {
-        m.action("Stop Animation", "End the current animation (on whoever \"Play On\" points at).", [] { stop(); });
-        m.list("Play On", &g_target, kTargets, "Who plays the animation you pick.");
-        m.list("Method", &g_method, kMethods, "In place plays where they stand; At Your Position anchors the scenario there.");
-        m.toggle("Enter Animation", &g_enter, "Play the scenario's intro (sitting down, lighting up...) instead of snapping into it.");
-        m.action("Replay Last", "Play the last animation again.", [] {
+        m.action("停止动作", "End the current animation (on whoever \"Play On\" points at).", [] { stop(); });
+        m.list("播放对象", &g_target, kTargets, "Who plays the animation you pick.");
+        m.list("方式", &g_method, kMethods, "In place plays where they stand; At Your Position anchors the scenario there.");
+        m.toggle("入场动作", &g_enter, "Play the scenario's intro (sitting down, lighting up...) instead of snapping into it.");
+        m.action("重播上一次动作", "Play the last animation again.", [] {
             if (!g_last) return util::notify("Nothing played yet");
             play(g_last, g_lastName);
         }).val([] { return g_lastName.empty() ? std::string("-") : g_lastName; });
-        m.action("Random Animation", "Something different every time (people animations only).", [] {
+        m.action("随机动作", "Something different every time (people animations only).", [] {
             int tries = 0, i;
             do { i = rand() % kCount; } while (std::string(kGroups[kAnims[i].group]) == "Animals" && ++tries < 50);
             play(kAnims[i].hash, kAnims[i].name);
             util::notify("%s", kAnims[i].name);
         });
-        m.link("Search All Animations", g_searchMenu, "Find an animation by name: dance, smoke, sit, lean, phone, workout...");
+        m.link("搜索所有动作", g_searchMenu, "Find an animation by name: dance, smoke, sit, lean, phone, workout...");
         for (int g = 0; g < kGroupCount; ++g) {
             int n = 0;
             for (int i = 0; i < kCount; ++i) n += kAnims[i].group == g;
@@ -117,20 +117,20 @@ int buildMenu() {
             m.link(kGroups[g], g_groupMenu, util::fmt("%d animations.", n), [gi] { g_group = gi; ui::get(g_groupMenu).filter.clear(); })
                 .val([n] { return util::fmt("%d", n); });
         }
-        m.info("Animations", "Scenario animation sets in the game's data (people and animals).", [] { return util::fmt("%d", kCount); });
+        m.info("动作", "Scenario animation sets in the game's data (people and animals).", [] { return util::fmt("%d", kCount); });
     };
     ui::get(g_groupMenu).rebuild = [](ui::Menu& m) {
         if (g_group < 0 || g_group >= kGroupCount) return;
         m.title = kGroups[g_group];
-        m.action("Stop Animation", "End the current animation.", [] { stop(); });
-        m.action("Search in " + m.title, "Filter by name.", [] { search(ui::currentMenu()); });
-        if (!m.filter.empty()) m.action("Clear Search", "Show the whole group.", [] { ui::get(ui::currentMenu()).filter.clear(); ui::refresh(); });
+        m.action("停止动作", "End the current animation.", [] { stop(); });
+        m.action("搜索：" + m.title, "Filter by name.", [] { search(ui::currentMenu()); });
+        if (!m.filter.empty()) m.action("清除搜索", "Show the whole group.", [] { ui::get(ui::currentMenu()).filter.clear(); ui::refresh(); });
         addItems(m, g_group, m.filter);
     };
     ui::get(g_searchMenu).rebuild = [](ui::Menu& m) {
-        m.action("Search...", "Type part of a name.", [] { search(g_searchMenu); })
+        m.action("搜索…", "Type part of a name.", [] { search(g_searchMenu); })
             .val([] { return ui::get(g_searchMenu).filter.empty() ? std::string("(type)") : "\"" + ui::get(g_searchMenu).filter + "\""; });
-        m.action("Stop Animation", "End the current animation.", [] { stop(); });
+        m.action("停止动作", "End the current animation.", [] { stop(); });
         if (ui::get(g_searchMenu).filter.empty()) return;
         addItems(m, -1, m.filter);
     };

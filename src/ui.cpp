@@ -435,7 +435,7 @@ const KeyName kKeyNames[] = {
     {VK_END, "End"}, {VK_PRIOR, "Page Up"}, {VK_NEXT, "Page Down"}, {VK_DELETE, "Delete"}, {VK_MULTIPLY, "Num *"},
     {VK_DIVIDE, "Num /"}, {VK_SUBTRACT, "Num -"}, {VK_ADD, "Num +"}, {VK_SCROLL, "Scroll Lock"}, {VK_PAUSE, "Pause"},
 };
-const char* const kHotkeyLabels[] = {"Open / Close Menu", "Clean Recording Mode", "Ghost Observer", "Noclip", "First Person"};
+const char* const kHotkeyLabels[] = {"打开或关闭菜单", "Clean Recording Mode", "Ghost Observer", "Noclip", "First Person"};
 const char* const kHotkeyIni[] = {"menu_key", "clean_key", "ghost_key", "noclip_key", "first_person_key"};
 const int kAutoVictory[] = {VK_F7, VK_F8, VK_F9, VK_F11, VK_F5};
 const int kAutoDarner[] = {VK_F6, VK_F10, VK_F9, VK_F11, VK_F5};
@@ -902,11 +902,11 @@ void draw(const std::string& s, float x, float cy, float capH, Set set, float op
 namespace {
 bool gateExperimental(const Item& it) {
     if (it.badge == Badge::NA) {
-        util::notify("%s: not available in this game build", it.label.c_str());
+        util::notify("当前游戏版本无法使用 %s", it.label.c_str());
         return false;
     }
     if (it.badge == Badge::Exp && !settings.experimental) {
-        util::notify("Experimental options are off (Menu Settings > Experimental Options)");
+        util::notify("实验选项已关闭，可在「菜单设置 → 实验选项」开启");
         return false;
     }
     return true;
@@ -1219,8 +1219,8 @@ void drawMenu() {
         float h = th::TitleH * 0.66f, tw = h * th::TitleAspect * (g_winH / g_winW);
         drawImage(tt, SnapX(x + th::PadX), SnapY(tcy - h * 0.5f), tw, h, g_alpha);
     } else {
-        std::string title = g_nav.size() == 1 ? std::string("MAIN MENU") : util::upper(m.title);
-        if (pd::ready()) {
+        std::string title = g_nav.size() == 1 ? std::string("主菜单") : util::upper(m.title);
+        if (title.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 &-/") == std::string::npos && pd::ready()) {
             float cap = th::TitleH * 0.50f;
             const float tw = pd::width(title, cap), room = w * 0.68f;
             if (tw > room) cap *= room / tw;
@@ -1247,7 +1247,7 @@ void drawMenu() {
     rect(x, y, w, listH, th::Panel);
     if (g_look.background >= 0) drawImage(g_look.background, x, y, w, listH, g_alpha * g_look.backgroundAlpha);
     if (n == 0) {
-        text(m.filter.empty() ? "(empty)" : "(no matches)", x + w * 0.5f, y + th::RowH * 0.5f, th::TextRow, th::TextMuted, 1);
+        text(m.filter.empty() ? "（空）" : "（无匹配结果）", x + w * 0.5f, y + th::RowH * 0.5f, th::TextRow, th::TextMuted, 1);
     } else {
         float hy = y + g_hl * th::RowH;
         if (g_look.selection >= 0) drawImage(g_look.selection, x, hy, w, th::RowH, g_alpha * g_look.selectionAlpha);
@@ -1354,7 +1354,7 @@ void drawMenu() {
         rect(bx + PX(12), by + PY(32), bw - PX(24), PY(28), 0x1A1428FF);
         bool caret = std::fmod(util::now(), 1.0) < 0.55;
         text(fit(g_text.value, bw - PX(48), th::TextRow) + (caret ? "|" : " "), bx + PX(20), by + PY(46), th::TextRow, th::TextSel, 0);
-        text("Type, Enter to save, Esc to cancel", bx + bw - PX(12), by + PY(74), th::TextFooter, th::TextMuted, 2);
+        text("输入后按 Enter 保存，按 Esc 取消", bx + bw - PX(12), by + PY(74), th::TextFooter, th::TextMuted, 2);
     }
     g_alpha = 1.f;
 }

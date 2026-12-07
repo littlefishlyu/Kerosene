@@ -177,34 +177,34 @@ void reset() {
 }
 
 int buildMenu() {
-    int id = ui::create("Player", "player");
+    int id = ui::create("玩家", "player");
     // Each toggle remembers the state before the change so applyOffs() can undo exactly that.
     auto changed = [](bool State::*flag) {
         return [flag] { State b = S; b.*flag = !(S.*flag); applyOffs(b); };
     };
     ui::get(id)
-        .toggle("God Mode", &S.god, "Invincible and immune to damage. Re-applied every half second, because the game's scripts reset it.",
+        .toggle("无敌模式", &S.god, "Invincible and immune to damage. Re-applied every half second, because the game's scripts reset it.",
                 changed(&State::god))
-        .toggle("Invisible", &S.invisible, "Hides your character.", changed(&State::invisible))
-        .toggle("Freeze Player", &S.freeze, "Locks your character in place.", changed(&State::freeze));
+        .toggle("隐身", &S.invisible, "隐藏你的角色。", changed(&State::invisible))
+        .toggle("冻结玩家", &S.freeze, "让你的角色停在原地。", changed(&State::freeze));
     noclip::toggleRow(ui::get(id));
     firstperson::rows(ui::get(id));
     ui::get(id)
-        .toggle("Police Ignore You", &S.policeIgnore, "Police won't react to you.", changed(&State::policeIgnore))
-        .toggle("Everyone Ignores You", &S.everyoneIgnore, "No ped reacts to you.", changed(&State::everyoneIgnore))
-        .toggle("Never Wanted", &S.neverWanted, "Keeps your wanted level at zero and the cap at 0 stars.", changed(&State::neverWanted))
-        .action("Clear Wanted Level", "Clears your current wanted level.", [] {
+        .toggle("警察忽略你", &S.policeIgnore, "警察会忽略你的行动。", changed(&State::policeIgnore))
+        .toggle("所有人忽略你", &S.everyoneIgnore, "No ped reacts to you.", changed(&State::everyoneIgnore))
+        .toggle("永不通缉", &S.neverWanted, "将通缉等级及上限保持在零星。", changed(&State::neverWanted))
+        .action("清除通缉", "清除当前的通缉等级。", [] {
             PLAYER::CLEAR_PLAYER_WANTED_LEVEL(game::me());
             util::notify("Wanted level cleared");
         })
-        .integer("Wanted Level", &S.wanted, 0, 5, 1, "%d stars", "Pick a level, then use Set Wanted Level.")
-        .action("Set Wanted Level", "Clears, then raises your wanted level to the value above.", [] {
+        .integer("通缉等级", &S.wanted, 0, 5, 1, "%d stars", "Pick a level, then use Set Wanted Level.")
+        .action("设置通缉等级", "清除当前通缉，再设为上方的等级。", [] {
             setWanted(S.wanted);
             util::notify("Wanted level %d", PLAYER::GET_PLAYER_WANTED_LEVEL(game::me()));
         })
-        .info("Cash", "Your story character's wallet as the game's inventory reports it, refreshed twice a second. Add Cash and Set Cash "
+        .info("现金", "Your story character's wallet as the game's inventory reports it, refreshed twice a second. Add Cash and Set Cash "
               "below change it. n/a while it can't be read.", cashText).exp()
-        .list("Cash Amount", &g_cashIdx, cashLabels(), "The amount Add Cash adds, or Set Cash sets your wallet to. GTA VI caps pocket cash at $20,000 per character: above that, shops reject your purchases.").exp();
+        .list("现金金额", &g_cashIdx, cashLabels(), "The amount Add Cash adds, or Set Cash sets your wallet to. GTA VI caps pocket cash at $20,000 per character: above that, shops reject your purchases.").exp();
     {
         std::string why;
         const bool ok = wallet::supported(&why);
@@ -213,29 +213,29 @@ int buildMenu() {
                            "and charge bigger ones to your BuckMe account). Needs at least $1 in your wallet first (the game removes an empty cash item). "
                            "Works through the game's inventory code on game build 1.0.2.1 only.";
         ui::get(id)
-            .action("Add Cash", ok ? std::string("Adds the Cash Amount to your wallet.") + tail : "Not available: " + why + ".", [] { cashChange(false); });
+            .action("增加现金", ok ? std::string("Adds the Cash Amount to your wallet.") + tail : "Not available: " + why + ".", [] { cashChange(false); });
         if (ok) ui::get(id).exp(); else ui::get(id).na();
         ui::get(id)
-            .action("Set Cash", ok ? std::string("Sets your wallet to exactly the Cash Amount.") + tail : "Not available: " + why + ".", [] { cashChange(true); });
+            .action("设置现金", ok ? std::string("Sets your wallet to exactly the Cash Amount.") + tail : "Not available: " + why + ".", [] { cashChange(true); });
         if (ok) ui::get(id).exp(); else ui::get(id).na();
         const char* buckTail = " Your bank balance is BuckMe plus any savings account; Add raises BuckMe. The row above shows the new balance at once; the "
                                "game's bank screens catch up when you open them. At most $999,999,999. Works through the game's inventory code on game build 1.0.2.1 only.";
         ui::get(id)
             .info("BuckMe", "Your bank balance as the game counts it (BuckMe plus any savings account), refreshed once a second. n/a while it can't be read.", buckText).exp()
-            .list("BuckMe Amount", &g_buckIdx, buckLabels(), "The amount Add BuckMe adds to your BuckMe balance.").exp()
-            .action("Add BuckMe", ok ? std::string("Adds the BuckMe Amount to your BuckMe balance.") + buckTail : "Not available: " + why + ".", [] { buckChange(false); });
+            .list("BuckMe 金额", &g_buckIdx, buckLabels(), "The amount Add BuckMe adds to your BuckMe balance.").exp()
+            .action("增加 BuckMe 余额", ok ? std::string("Adds the BuckMe Amount to your BuckMe balance.") + buckTail : "Not available: " + why + ".", [] { buckChange(false); });
         if (ok) ui::get(id).exp(); else ui::get(id).na();
         ui::get(id)
-            .action("Set BuckMe", "Not available yet: setting the BuckMe balance doesn't work reliably, so it's switched off. Use Add BuckMe.", [] {})
+            .action("设置 BuckMe 余额", "Not available yet: setting the BuckMe balance doesn't work reliably, so it's switched off. Use Add BuckMe.", [] {})
             .na();
     }
     ui::get(id)
-        .action("Heal & Restore Vitals", "Full health and all six vitals.", [] { heal(); util::notify("Healed"); })
+        .action("恢复生命和状态", "补满生命值并恢复六项角色状态。", [] { heal(); util::notify("生命值已恢复"); })
         .real("Run Speed", &S.runSpeed, 1.0f, 1.5f, 0.05f, "%.2fx", "Faster walking, running and sprinting on foot. GTA VI drives on-foot speed from animation and ignores move rates above 1.15, so the gain tops out around +15-20%.",
               [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); })
-        .toggle("No Ragdoll", &S.noRagdoll, "You don't fall over when hit.", changed(&State::noRagdoll))
-        .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.")
-        .action("Bring Other Protagonist", "Moves the other story character in front of you.", [] {
+        .toggle("防止摔倒", &S.noRagdoll, "受击时角色不会摔倒。", changed(&State::noRagdoll))
+        .toggle("无限耐力", &S.stamina, "冲刺时不会耗尽耐力。")
+        .action("叫来另一位主角", "将另一名主角移到你面前。", [] {
             Ped o = PLAYER::VI_GET_SECONDARY_PLAYER_PED();
             if (!game::exists(o)) return util::notify("The other character is not available");
             game::teleport(o, game::offset(game::me(), 0, 2.5f, 0));

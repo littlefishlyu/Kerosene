@@ -502,9 +502,9 @@ Loadout builderLoadout() {
 int g_loadoutsMenu = -1, g_builderMenu = -1, g_savedMenu = -1;
 
 void buildLoadoutMenus() {
-    g_loadoutsMenu = ui::create("Loadouts", "loadouts");
-    g_builderMenu = ui::create("Build a Loadout", "loadout_builder");
-    g_savedMenu = ui::create("Loadout", "loadout_saved");
+    g_loadoutsMenu = ui::create("武器配置", "loadouts");
+    g_builderMenu = ui::create("创建武器配置", "loadout_builder");
+    g_savedMenu = ui::create("武器配置", "loadout_saved");
 
     ui::get(g_loadoutsMenu).rebuild = [](ui::Menu& m) {
         validate();
@@ -514,10 +514,10 @@ void buildLoadoutMenus() {
             m.info(kKindName[k], util::fmt("What you carry: %d place%s on your body.", kKindCap[k], kKindCap[k] == 1 ? "" : "s"),
                    [k] { return carriedNames(k); });
         }
-        m.link("Build a Loadout", g_builderMenu,
+        m.link("创建武器配置", g_builderMenu,
                "Pick each place yourself: 2 long guns, 2 handguns, a melee weapon and a throwable. Starts from what you carry.",
                [] { setSlots(current(game::me(), "").weapons); });
-        m.action("Save What I Carry...", "Keep your current weapons as a loadout of your own (Kerosene\\loadouts.txt).", [] {
+        m.action("保存当前携带武器…", "Keep your current weapons as a loadout of your own (Kerosene\\loadouts.txt).", [] {
             ui::textInput("Name this loadout:", util::fmt("Loadout %zu", g_saved.size() + 1), [](const std::string& s) {
                 Loadout lo = current(game::me(), cleanName(s, util::fmt("Loadout %zu", g_saved.size() + 1)));
                 if (lo.weapons.empty()) return util::notify("You aren't carrying any weapons to save");
@@ -548,9 +548,9 @@ void buildLoadoutMenus() {
             m.list(kSlotName[s], &g_slot[s], opts,
                    "Keep leaves whatever you carry there. Weapons are sorted into places the way the game carries them.");
         }
-        m.action("Equip This Loadout", "Puts these weapons on your body with full ammo. What they replace is removed, not dropped.",
+        m.action("装备此方案", "Puts these weapons on your body with full ammo. What they replace is removed, not dropped.",
                  [] { apply(builderLoadout(), true); });
-        m.action("Save As Loadout...", "Keep these choices as a loadout of your own.", [] {
+        m.action("保存为武器配置…", "Keep these choices as a loadout of your own.", [] {
             if (builderLoadout().weapons.empty()) return util::notify("Pick at least one weapon first");
             ui::textInput("Name this loadout:", util::fmt("Loadout %zu", g_saved.size() + 1), [](const std::string& s) {
                 Loadout lo = builderLoadout();
@@ -560,11 +560,11 @@ void buildLoadoutMenus() {
                 util::notify("Saved \"%s\"", lo.name.c_str());
             });
         });
-        m.action("Start From What I Carry", "Fill the places with your current weapons.", [] {
+        m.action("以当前携带武器为基础", "Fill the places with your current weapons.", [] {
             setSlots(current(game::me(), "").weapons);
             ui::refresh();
         });
-        m.action("Clear Choices", "Every place back to Keep.", [] {
+        m.action("清空选项", "Every place back to Keep.", [] {
             for (int& v : g_slot) v = 0;
             ui::refresh();
         });
@@ -573,10 +573,10 @@ void buildLoadoutMenus() {
     ui::get(g_savedMenu).rebuild = [](ui::Menu& m) {
         if (g_savedSel < 0 || g_savedSel >= int(g_saved.size())) return;
         m.title = g_saved[size_t(g_savedSel)].name;
-        m.action("Equip", "Put this loadout on your body with full ammo. What it replaces is removed, not dropped.",
+        m.action("装备", "Put this loadout on your body with full ammo. What it replaces is removed, not dropped.",
                  [] { apply(g_saved[size_t(g_savedSel)], false); });
-        m.link("Edit in Builder", g_builderMenu, "Load it into Build a Loadout.", [] { setSlots(g_saved[size_t(g_savedSel)].weapons); });
-        m.action("Overwrite With What I Carry", "Replace its weapons with your current ones.", [] {
+        m.link("编辑武器配置", g_builderMenu, "Load it into Build a Loadout.", [] { setSlots(g_saved[size_t(g_savedSel)].weapons); });
+        m.action("用当前携带武器覆盖", "Replace its weapons with your current ones.", [] {
             Loadout lo = current(game::me(), g_saved[size_t(g_savedSel)].name);
             if (lo.weapons.empty()) return util::notify("You aren't carrying any weapons to save");
             g_saved[size_t(g_savedSel)] = lo;
@@ -584,7 +584,7 @@ void buildLoadoutMenus() {
             util::notify("Updated \"%s\"", lo.name.c_str());
             ui::refresh();
         });
-        m.action("Rename...", "Give it a new name.", [] {
+        m.action("重命名…", "Give it a new name.", [] {
             ui::textInput("New name:", g_saved[size_t(g_savedSel)].name, [](const std::string& s) {
                 if (g_savedSel < 0 || g_savedSel >= int(g_saved.size())) return;
                 g_saved[size_t(g_savedSel)].name = cleanName(s, g_saved[size_t(g_savedSel)].name);
@@ -592,7 +592,7 @@ void buildLoadoutMenus() {
                 ui::refresh();
             });
         });
-        m.action("Delete", "Press twice to delete this loadout.", [] {
+        m.action("删除", "Press twice to delete this loadout.", [] {
             const double t = util::now();
             if (t > g_deleteArmed) { g_deleteArmed = t + 3.0; return util::notify("Press Delete again to confirm"); }
             g_deleteArmed = 0;
@@ -603,7 +603,7 @@ void buildLoadoutMenus() {
             util::notify("Deleted \"%s\"", n.c_str());
             ui::pop();
         });
-        m.info("Weapons", "", [] {
+        m.info("武器", "", [] {
             if (g_savedSel < 0 || g_savedSel >= int(g_saved.size())) return std::string();
             std::string s;
             for (uint32_t h : g_saved[size_t(g_savedSel)].weapons) s += (s.empty() ? "" : ", ") + nameOf(h);
@@ -727,24 +727,24 @@ std::string inventory(const Ped& p) {
 }
 
 int buildMenu() {
-    int id = ui::create("Weapons", "weapons");
+    int id = ui::create("武器", "weapons");
     buildLoadoutMenus();
-    int giveM = ui::create("Give Weapons", "give_weapons");
-    g_catMenu = ui::create("Category", "weapon_category");
-    int ammo = ui::create("Ammo", "ammo");
-    int gun = ui::create("Bullets & Gun Modes", "gun_modes");
+    int giveM = ui::create("给予武器", "give_weapons");
+    g_catMenu = ui::create("类别", "weapon_category");
+    int ammo = ui::create("弹药", "ammo");
+    int gun = ui::create("弹药效果与射击模式", "gun_modes");
 
     ui::get(id)
-        .link("Loadouts", g_loadoutsMenu,
+        .link("武器配置", g_loadoutsMenu,
               "What you carry: 2 long guns, 2 handguns, a melee weapon and a throwable. Presets, your own loadouts, and a builder. "
               "Swaps without dropping anything.")
-        .link("Give Weapons", giveM, "Every weapon in the game by category, with its real name.")
-        .link("Ammo", ammo, "Refill, infinite ammo, no reload.")
-        .link("Bullets & Gun Modes", gun, "Explosive and incendiary rounds, teleport / delete / force guns, one-hit kills.")
-        .action("Drop Current Weapon", "Drops the weapon in your hands.", [] {
+        .link("给予武器", giveM, "Every weapon in the game by category, with its real name.")
+        .link("弹药", ammo, "Refill, infinite ammo, no reload.")
+        .link("弹药效果与射击模式", gun, "Explosive and incendiary rounds, teleport / delete / force guns, one-hit kills.")
+        .action("丢弃当前武器", "Drops the weapon in your hands.", [] {
             WEAPON::MAKE_PED_DROP_WEAPON(game::me(), TRUE, 0, FALSE, FALSE);
         })
-        .info("Current Weapon", "What you're holding.", [] {
+        .info("当前武器", "What you're holding.", [] {
             uint32_t w = currentWeapon(game::me());
             validate();
             const Weapon* k = find(w);
@@ -759,7 +759,7 @@ int buildMenu() {
             int ci = int(c);
             m.link(g_catNames[c], g_catMenu, util::fmt("%d weapons.", n), [ci] { g_cat = ci; }).val([n] { return util::fmt("%d", n); });
         }
-        m.info("Weapons Found", "Names from the game's own text table; only hashes the game accepts as weapons are listed.",
+        m.info("找到的武器", "Names from the game's own text table; only hashes the game accepts as weapons are listed.",
                [] { return util::fmt("%zu", g_all.size()); });
     };
     ui::get(g_catMenu).rebuild = [](ui::Menu& m) {
@@ -781,19 +781,19 @@ int buildMenu() {
     };
 
     ui::get(ammo)
-        .action("Refill All Ammo", "Max ammo for every weapon.", [] { validate(); refillAll(); util::notify("Ammo refilled"); })
-        .toggle("Infinite Ammo", &g_infAmmo, "Keeps the weapon in your hands full.")
-        .toggle("No Reload", &g_noReload, "Bottomless magazine.", [] {
+        .action("补满弹药", "Max ammo for every weapon.", [] { validate(); refillAll(); util::notify("Ammo refilled"); })
+        .toggle("无限弹药", &g_infAmmo, "Keeps the weapon in your hands full.")
+        .toggle("无需装弹", &g_noReload, "Bottomless magazine.", [] {
             if (!g_noReload) WEAPON::SET_PED_INFINITE_AMMO_CLIP(game::me(), FALSE);
         })
-        .action("Remove All Ammo", "Empties every weapon.", [] { WEAPON::_REMOVE_ALL_PED_AMMO(game::me()); });
+        .action("清空弹药", "Empties every weapon.", [] { WEAPON::_REMOVE_ALL_PED_AMMO(game::me()); });
 
     ui::get(gun)
-        .list("Impact Effect", &g_impact, kImpactNames, "What happens where your shots land.")
-        .integer("Explosion Type", &g_explosionType, 0, 80, 1, "%d", "The game's explosion type for Explosive rounds.")
+        .list("命中效果", &g_impact, kImpactNames, "What happens where your shots land.")
+        .integer("爆炸类型", &g_explosionType, 0, 80, 1, "%d", "The game's explosion type for Explosive rounds.")
         .real("Explosion Size", &g_explosionSize, 0.1f, 10.f, 0.1f, "%.1fx", "Explosion scale.")
-        .toggle("Explosion Sound", &g_explosionSound, "Audible explosions.")
-        .toggle("One-Hit Kills", &g_oneHit, "Any ped you shoot dies at once.");
+        .toggle("爆炸音效", &g_explosionSound, "Audible explosions.")
+        .toggle("一击击倒", &g_oneHit, "Any ped you shoot dies at once.");
     return id;
 }
 

@@ -407,7 +407,7 @@ void deleteAllSpawned() {
         if (game::deleteEntity(v)) ++n;
     }
     prune();
-    util::notify(n ? "Deleted %d spawned vehicle%s" : "Nothing to delete", n, n == 1 ? "" : "s");
+    util::notify(n ? "Deleted %d spawned vehicle%s" : "没有可删除的对象", n, n == 1 ? "" : "s");
 }
 
 // Puts the model of the vehicle you're in at the end of vehicles.txt under "Captured", with its exact key.
@@ -501,20 +501,20 @@ std::string placementProbe(const std::string& model) {
 }
 
 int buildSpawner() {
-    int id = ui::create("Vehicle Spawner", "vehicle_spawner");
-    g_catMenu = ui::create("Category", "vehicle_category");
-    g_searchMenu = ui::create("Search Vehicles", "vehicle_search");
+    int id = ui::create("生成载具", "vehicle_spawner");
+    g_catMenu = ui::create("类别", "vehicle_category");
+    g_searchMenu = ui::create("搜索载具", "vehicle_search");
 
     ui::get(g_catMenu).rebuild = [](ui::Menu& m) {
         auto& cats = models::categories(models::VEHICLES);
         if (g_cat < 0 || g_cat >= int(cats.size())) return;
         m.title = cats[size_t(g_cat)].name;
-        m.action("Search in " + m.title, "Filter this category by name.", [] { searchPrompt(ui::currentMenu()); });
-        if (!m.filter.empty()) m.action("Clear Search", "Show the whole category again.", [] { ui::get(ui::currentMenu()).filter.clear(); ui::refresh(); });
+        m.action("搜索：" + m.title, "按名称筛选当前类别。", [] { searchPrompt(ui::currentMenu()); });
+        if (!m.filter.empty()) m.action("清除搜索", "重新显示当前类别的所有条目。", [] { ui::get(ui::currentMenu()).filter.clear(); ui::refresh(); });
         addModelItems(m, cats[size_t(g_cat)].items, m.filter);
     };
     ui::get(g_searchMenu).rebuild = [](ui::Menu& m) {
-        m.action("Search...", "Type part of a model name, e.g. \"dom\" for every Dominator.", [] { searchPrompt(g_searchMenu); })
+        m.action("搜索…", "Type part of a model name, e.g. \"dom\" for every Dominator.", [] { searchPrompt(g_searchMenu); })
             .val([] { return ui::get(g_searchMenu).filter.empty() ? std::string("(type)") : "\"" + ui::get(g_searchMenu).filter + "\""; });
         if (ui::get(g_searchMenu).filter.empty()) return;
         std::vector<int> all(models::list(models::VEHICLES).size());
@@ -523,39 +523,39 @@ int buildSpawner() {
     };
 
     ui::get(id).rebuild = [](ui::Menu& m) {
-        m.toggle("Spawn Inside", &g_spawnInside, "Seat you in the driver's seat as soon as it spawns. Off: it appears in the "
+        m.toggle("生成后坐入车内", &g_spawnInside, "Seat you in the driver's seat as soon as it spawns. Off: it appears in the "
                  "nearest clear spot in front of you.")
-            .toggle("Despawn Previous", &g_despawnPrev, "One spawned vehicle at a time: the one you spawned before is deleted "
+            .toggle("移除上次生成的载具", &g_despawnPrev, "One spawned vehicle at a time: the one you spawned before is deleted "
                     "before the next one appears. Sitting in it, it's held still while the new one appears beside it, you're "
                     "moved into the new one and the old one goes at once. Off: they stay, each in its own clear spot, up to the "
                     "Spawn Limit.")
-            .list("Placement", &g_place, {"Beside You", "On the Road"},
+            .list("生成位置", &g_place, {"玩家旁边", "道路上"},
                   "Where a new vehicle goes. Beside You: the nearest clear spot ahead of you, then beside and behind, like a "
                   "car park. On the Road (EXP): lined up on the nearest road, facing the traffic, using the game's own road "
                   "nodes; beside you when there's no clear road spot. Every spot is checked against the vehicles around it.")
-            .integer("Spawn Limit", &g_limit, 2, 50, 1, "%d", "With Despawn Previous off: the most spawned vehicles kept. "
+            .integer("生成数量上限", &g_limit, 2, 50, 1, "%d", "With Despawn Previous off: the most spawned vehicles kept. "
                      "Spawning one more deletes the oldest (never the one you're in).")
-            .action("Delete Last Spawned", "Remove the last vehicle you spawned.", [] {
-                if (!game::exists(g_last)) return util::notify("Nothing to delete");
+            .action("删除上次生成的对象", "移除最近一次生成的载具。", [] {
+                if (!game::exists(g_last)) return util::notify("没有可删除的对象");
                 if (game::vehicle() == g_last) TASK::CLEAR_PED_TASKS_IMMEDIATELY(game::me(), FALSE, FALSE);
-                util::notify(game::deleteEntity(g_last) ? "Deleted %s" : "Couldn't delete %s", g_lastName.c_str());
+                util::notify(game::deleteEntity(g_last) ? "已删除 %s" : "无法删除 %s", g_lastName.c_str());
                 prune();
             })
             .val([] { return game::exists(g_last) ? g_lastName : std::string(); })
-            .action("Delete All Spawned", "Remove every vehicle this spawner made that's still in the world.", [] { deleteAllSpawned(); })
+            .action("删除所有生成的对象", "移除仍留在游戏世界中的所有已生成载具。", [] { deleteAllSpawned(); })
             .val([] { return g_spawned.empty() ? std::string() : util::fmt("%zu", g_spawned.size()); })
-            .link("Search All Vehicles", g_searchMenu, "Find any vehicle by name.")
-            .action("Spawn by Model Name...",
+            .link("搜索全部载具", g_searchMenu, "按名称查找载具。")
+            .action("按模型名生成…",
                     "Type an internal model name exactly as in the game files (e.g. banshee), or a 64-bit key (0x...) "
                     "from the ViceHook console's GET_ENTITY_MODEL veh.", [] {
-                ui::textInput("Model name or 0x key:", "", [](const std::string& typed) {
+                ui::textInput("模型名称或十六进制编号", "", [](const std::string& typed) {
                     std::string s = util::trim(typed);
                     if (s.empty()) return;
                     bool hex = s.size() > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X');
                     spawn(hex ? strtoull(s.c_str() + 2, nullptr, 16) : util::modelKey(s), s);  // label: exactly as typed
                 });
             })
-            .action("Add Current Vehicle to List", "Sit in any vehicle (a police car, a mission car...) and press this: its exact "
+            .action("将当前载具添加到列表", "Sit in any vehicle (a police car, a mission car...) and press this: its exact "
                     "model key is saved to vehicles.txt under Captured, so you can spawn it any time.", [] { captureCurrent(); });
         auto& cats = models::categories(models::VEHICLES);
         for (size_t c = 0; c < cats.size(); ++c) {
@@ -568,30 +568,30 @@ int buildSpawner() {
              })
                 .val([n] { return util::fmt("%d", n); });
         }
-        m.toggle("Show Rejected Models", &g_showRejected, "Also list names the game rejected (for research: they can't spawn).", [] { ui::refresh(); })
-            .info("Models Checked", "Vehicles are checked in the background against the running game.",
+        m.toggle("显示未通过检查的模型", &g_showRejected, "Also list names the game rejected (for research: they can't spawn).", [] { ui::refresh(); })
+            .info("已检查的模型", "Vehicles are checked in the background against the running game.",
                   [] { return util::fmt("%d / %zu", models::checked(models::VEHICLES), models::list(models::VEHICLES).size()); });
     };
     return id;
 }
 
 int buildOptions() {
-    int id = ui::create("Vehicle Options", "vehicle_options");
+    int id = ui::create("载具设置", "vehicle_options");
     const int speedo = speedometer::buildMenu();
     std::vector<std::string> powers(std::begin(kPowerNames), std::end(kPowerNames));
     ui::get(id)
-        .link("Speedometer", speedo, "Your vehicle's speed on screen: units, position, peak speed and an accuracy check.")
+        .link("速度表", speedo, "Your vehicle's speed on screen: units, position, peak speed and an accuracy check.")
         .val([] { return std::string(speedometer::enabled() ? "On" : "Off"); })
-        .action("Instant Repair", "Fix engine, body and fuel tank, and wash it.", [] {
+        .action("立即修车", "Fix engine, body and fuel tank, and wash it.", [] {
             Vehicle v = needVehicle();
             if (v.valid()) { repair(v); util::notify("Vehicle repaired"); }
         })
-        .action("Fix Tyres", "Repair every tyre.", [] {
+        .action("修复轮胎", "Repair every tyre.", [] {
             Vehicle v = needVehicle();
             if (v.valid()) for (int t = 0; t < 8; ++t) VEHICLE::SET_VEHICLE_TYRE_FIXED(v, t);
         })
-        .toggle("Auto Repair", &g_autoRepair, "Keep the vehicle you're in fully repaired.")
-        .toggle("Indestructible", &g_god, "Your vehicle can't be damaged and its tyres can't burst.", [] {
+        .toggle("自动修车", &g_autoRepair, "Keep the vehicle you're in fully repaired.")
+        .toggle("载具无敌", &g_god, "Your vehicle can't be damaged and its tyres can't burst.", [] {
             Vehicle v = game::vehicle();
             if (!g_god && v.valid()) {
                 ENTITY::SET_ENTITY_INVINCIBLE(v, FALSE);
@@ -599,17 +599,17 @@ int buildOptions() {
                 VEHICLE::SET_VEHICLE_TYRES_CAN_BURST(v, TRUE);
             }
         })
-        .list("Engine Power", &g_power, powers, "Engine power multiplier, held every frame while you drive.", [] {
+        .list("引擎动力", &g_power, powers, "Engine power multiplier, held every frame while you drive.", [] {
             Vehicle v = game::vehicle();
             if (g_power == 0 && v.valid()) VEHICLE::SET_VEHICLE_CHEAT_POWER_INCREASE(v, 1.0f);
         })
-        .integer("Top Speed Boost", &g_topSpeed, 0, 100, 5, "+%d%%",
+        .integer("最高速度加成", &g_topSpeed, 0, 100, 5, "+%d%%",
                  "Raises the top speed by this percentage, in every vehicle you get into (checked in game with the "
                  "Speedometer's peak speed).", [] {
             Vehicle v = game::vehicle();
             if (v.valid()) VEHICLE::MODIFY_VEHICLE_TOP_SPEED(v, float(g_topSpeed));
         })
-        .action("Max Performance", "Engine x5, +40% top speed, indestructible, repaired.", [] {
+        .action("升满性能", "Engine x5, +40% top speed, indestructible, repaired.", [] {
             Vehicle v = needVehicle();
             if (!v.valid()) return;
             g_power = 4;
@@ -619,38 +619,38 @@ int buildOptions() {
             VEHICLE::MODIFY_VEHICLE_TOP_SPEED(v, 40.f);
             util::notify("Max performance");
         })
-        .action("Speed Boost", "Adds 15 m/s in the direction you're facing.", [] {
+        .action("加速", "Adds 15 m/s in the direction you're facing.", [] {
             Vehicle v = needVehicle();
             if (v.valid()) VEHICLE::SET_VEHICLE_FORWARD_SPEED(v, ENTITY::GET_ENTITY_SPEED(v) + 15.f, FALSE);
         })
-        .action("Stop", "Brings the vehicle to a dead stop.", [] {
+        .action("停止", "Brings the vehicle to a dead stop.", [] {
             Vehicle v = needVehicle();
             if (v.valid()) VEHICLE::SET_VEHICLE_FORWARD_SPEED(v, 0.f, FALSE);
         })
-        .action("Flip Upright", "Puts the vehicle back on its wheels.", [] {
+        .action("扶正车辆", "Puts the vehicle back on its wheels.", [] {
             Vehicle v = needVehicle();
             if (!v.valid()) return;
             Vector3 r = ENTITY::GET_ENTITY_ROTATION(v, 2);
             ENTITY::SET_ENTITY_ROTATION(v, game::vec(0, 0, r.z), 2, TRUE);
         })
-        .action("Delete Current Vehicle", "Removes the vehicle you're in (you're put on foot first).", [] {
+        .action("删除当前载具", "Removes the vehicle you're in (you're put on foot first).", [] {
             Vehicle v = needVehicle();
             if (!v.valid()) return;
             TASK::CLEAR_PED_TASKS_IMMEDIATELY(game::me(), FALSE, FALSE);
             util::notify(game::deleteEntity(v) ? "Vehicle deleted" : "Couldn't delete the vehicle");
         })
         // ---- Paint and parts: N/A. They go through the mod shop's own script (item database), see the Apply Custom Paint text. ----
-        .integer("Primary Red", &g_rgb[0], 0, 255, 5, "%d", "Custom primary colour (red).").na()
-        .integer("Primary Green", &g_rgb[1], 0, 255, 5, "%d", "Custom primary colour (green).").na()
-        .integer("Primary Blue", &g_rgb[2], 0, 255, 5, "%d", "Custom primary colour (blue).").na()
-        .integer("Secondary Red", &g_rgb[3], 0, 255, 5, "%d", "Custom secondary colour (red).").na()
-        .integer("Secondary Green", &g_rgb[4], 0, 255, 5, "%d", "Custom secondary colour (green).").na()
-        .integer("Secondary Blue", &g_rgb[5], 0, 255, 5, "%d", "Custom secondary colour (blue).").na()
-        .action("Apply Custom Paint",
+        .integer("主色红色值", &g_rgb[0], 0, 255, 5, "%d", "Custom primary colour (red).").na()
+        .integer("主色绿色值", &g_rgb[1], 0, 255, 5, "%d", "Custom primary colour (green).").na()
+        .integer("主色蓝色值", &g_rgb[2], 0, 255, 5, "%d", "Custom primary colour (blue).").na()
+        .integer("副色红色值", &g_rgb[3], 0, 255, 5, "%d", "Custom secondary colour (red).").na()
+        .integer("副色绿色值", &g_rgb[4], 0, 255, 5, "%d", "Custom secondary colour (green).").na()
+        .integer("副色蓝色值", &g_rgb[5], 0, 255, 5, "%d", "Custom secondary colour (blue).").na()
+        .action("应用自定义车漆",
                 "Not possible yet: GTA VI 1.0.2.1 has no GTA V-style colour setter. Paint and parts are item-database items "
                 "that the mod shop's own script fits, and the game ignores the calls from a plugin outside the shop.",
                 {}).na()
-        .action("Upgrade Parts (Engine, Brakes, Gearbox)",
+        .action("升级部件（引擎、刹车、变速箱）",
                 "Not possible yet: parts are fitted by the mod shop's own script, and the fit / remove calls do nothing "
                 "outside it (checked in 1.0.2.1). Engine Power and Top Speed Boost above are the performance options "
                 "that work.",

@@ -104,31 +104,31 @@ void reset() {
 
 int buildMenu() {
     loadScenarios();
-    int id = ui::create("NPC Inspector", "npc_inspector");
+    int id = ui::create("附近角色管理", "npc_inspector");
     std::vector<std::string> sets(game::kWeaponSetNames, game::kWeaponSetNames + game::kWeaponSetCount);
     std::vector<std::string> scen;
     for (auto& s : g_scenarios) scen.push_back(s.first);
     if (scen.empty()) scen.push_back("(none: see scenarios.txt)");
 
     ui::get(id)
-        .toggle("Scan Nearby Peds", &g_scan, "Keep a list of the peds around you, refreshed every second, to cycle through.")
-        .integer("Scan Radius", &g_radius, 5, 150, 5, "%d m", "How far the scan looks.")
-        .action("Next Ped", "Select the next ped in the scan (nearest first).", [] { select(+1); })
+        .toggle("扫描附近角色", &g_scan, "Keep a list of the peds around you, refreshed every second, to cycle through.")
+        .integer("扫描半径", &g_radius, 5, 150, 5, "%d m", "How far the scan looks.")
+        .action("下一个角色", "Select the next ped in the scan (nearest first).", [] { select(+1); })
         .val([] { int i = selIndex(); return g_list.empty() ? std::string("0 found") : util::fmt("%d / %zu", i + 1, g_list.size()); })
-        .action("Previous Ped", "Select the previous ped in the scan.", [] { select(-1); })
-        .action("Select Aimed Ped", "Select the ped you aimed at: aim at them, open the menu and press this (within 20 s).", [] {
+        .action("上一个角色", "Select the previous ped in the scan.", [] { select(-1); })
+        .action("选择瞄准的行人", "Select the ped you aimed at: aim at them, open the menu and press this (within 20 s).", [] {
             Entity e = game::recentAimedPed(20.0);
             if (!game::isPed(e) || PED::IS_PED_A_PLAYER(e)) return util::notify("Aim at a ped first");
             g_sel = e;
             util::notify("Selected %s", selName().c_str());
         })
         .toggle("3D Selection Marker", &g_marker, "Floating marker above the selected ped, with its name and distance.")
-        .info("Selected", "The ped your commands go to.", [] { return selName(); })
-        .toggle("Lock Tasks", &g_lockTasks, "Stop ambient reactions from cancelling the commands below.")
+        .info("已选中", "The ped your commands go to.", [] { return selName(); })
+        .toggle("锁定指令", &g_lockTasks, "Stop ambient reactions from cancelling the commands below.")
         // ---- control ----
-        .action("Freeze", "Pin the selected ped in place.", [] { if (needSel()) ENTITY::FREEZE_ENTITY_POSITION(g_sel, TRUE); })
-        .action("Unfreeze", "Release a frozen ped.", [] { if (needSel()) ENTITY::FREEZE_ENTITY_POSITION(g_sel, FALSE); })
-        .action("Clone", "Create a copy of the selected ped next to it (same model).", [] {
+        .action("冻结", "Pin the selected ped in place.", [] { if (needSel()) ENTITY::FREEZE_ENTITY_POSITION(g_sel, TRUE); })
+        .action("解除冻结", "Release a frozen ped.", [] { if (needSel()) ENTITY::FREEZE_ENTITY_POSITION(g_sel, FALSE); })
+        .action("复制角色", "Create a copy of the selected ped next to it (same model).", [] {
             if (!needSel()) return;
             uint64_t key = game::modelOf(g_sel);
             Vector3 pos = game::offset(g_sel, 1.5f, 0.f, 0.f);
@@ -142,39 +142,39 @@ int buildMenu() {
                 else util::notify("Couldn't clone this ped (ViceHook.log)");
             });
         })
-        .action("Delete", "Remove the selected ped from the world.", [] {
+        .action("删除", "Remove the selected ped from the world.", [] {
             if (!needSel()) return;
             Ped p = g_sel;
             util::notify(game::deleteEntity(p) ? "Deleted" : "The game kept this ped (mission peds can refuse)");
             if (!game::exists(g_sel)) g_sel = Ped{};
         })
-        .action("Bring to Me", "Move the selected ped in front of you.", [] {
+        .action("带到我身边", "Move the selected ped in front of you.", [] {
             if (needSel()) game::teleport(g_sel, game::offset(game::me(), 0.f, 2.0f, 0.f));
         })
-        .action("Go to Ped", "Move yourself next to the selected ped.", [] {
+        .action("前往该角色", "Move yourself next to the selected ped.", [] {
             if (!needSel()) return;
             bookmarks::rememberSpot();
             game::teleport(game::mover(), game::offset(g_sel, 0.f, -2.0f, 0.f));
         })
         // ---- weapons ----
-        .list("Weapon Set", &g_weaponSet, sets, "Which of the game's weapon sets to hand over.")
-        .action("Give Weapons", "Give the selected ped the weapon set above (replaces what it carries).", [] {
+        .list("武器套装", &g_weaponSet, sets, "Which of the game's weapon sets to hand over.")
+        .action("给予武器", "Give the selected ped the weapon set above (replaces what it carries).", [] {
             if (!needSel()) return;
             game::giveWeaponSet(g_sel, g_weaponSet);
             util::notify("Gave the %s set", game::kWeaponSetNames[g_weaponSet]);
         })
         // ---- behaviour ----
-        .action("Flee From You", "The selected ped runs away from you.", [] {
+        .action("逃离玩家", "The selected ped runs away from you.", [] {
             if (!needSel()) return;
             hold(g_sel);
             TASK::TASK_FLEE_PED(g_sel, game::me(), 0, 0);
         })
-        .action("Attack You", "The selected ped fights you.", [] {
+        .action("攻击玩家", "The selected ped fights you.", [] {
             if (!needSel()) return;
             hold(g_sel);
             TASK::TASK_COMBAT_PED(g_sel, game::me(), 0, 0, 0, 0);
         })
-        .action("Attack Nearest Ped", "The selected ped fights the ped closest to it.", [] {
+        .action("攻击最近的行人", "The selected ped fights the ped closest to it.", [] {
             if (!needSel()) return;
             Ped target;
             for (const Ped& p : game::nearbyPeds(60.f, 16))
@@ -183,44 +183,44 @@ int buildMenu() {
             hold(g_sel);
             TASK::TASK_COMBAT_PED(g_sel, target, 0, 0, 0, 0);
         })
-        .action("Hands Up", "Hands up, facing you, for 10 seconds.", [] {
+        .action("举手", "Hands up, facing you, for 10 seconds.", [] {
             if (!needSel()) return;
             hold(g_sel);
             TASK::TASK_HANDS_UP(g_sel, 10000, game::me(), -1, 0);
         })
-        .action("Cower", "Cower from you for 10 seconds.", [] {
+        .action("抱头躲避", "Cower from you for 10 seconds.", [] {
             if (!needSel()) return;
             hold(g_sel);
             TASK::TASK_COWER(g_sel, 10000, game::me(), 0);
         }).exp()
-        .action("Jump", "Jump on the spot.", [] { if (needSel()) TASK::TASK_JUMP(g_sel, TRUE); }).exp()
-        .action("Wander", "Walk around normally.", [] {
+        .action("跳跃", "Jump on the spot.", [] { if (needSel()) TASK::TASK_JUMP(g_sel, TRUE); }).exp()
+        .action("闲逛", "Walk around normally.", [] {
             if (!needSel()) return;
             TASK::TASK_WANDER_STANDARD(g_sel, 10.f, 10);
         }).exp()
-        .action("Stand Still", "Stop and stand for 15 seconds.", [] { if (needSel()) TASK::TASK_STAND_STILL(g_sel, 15000); }).exp()
-        .action("Clear Tasks", "Cancel whatever the ped is doing.", [] {
+        .action("原地不动", "Stop and stand for 15 seconds.", [] { if (needSel()) TASK::TASK_STAND_STILL(g_sel, 15000); }).exp()
+        .action("清除当前指令", "Cancel whatever the ped is doing.", [] {
             if (!needSel()) return;
             PED::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS(g_sel, FALSE);
             TASK::CLEAR_PED_TASKS(g_sel, FALSE, FALSE);
         }).exp()
-        .list("Scenario", &g_scenario, scen,
+        .list("情景动作", &g_scenario, scen,
               "Scenarios from Kerosene\\scenarios.txt. Their GTA VI names aren't public yet: capture real ones with the "
               "ViceHook console (trace TASK_START_SCENARIO*) and add them there.")
-        .action("Play Scenario", "Start the scenario above on the selected ped.", [] {
+        .action("播放情景动作", "Start the scenario above on the selected ped.", [] {
             if (!needSel()) return;
             if (g_scenarios.empty()) return util::notify("No scenarios in Kerosene\\scenarios.txt yet");
             hold(g_sel);
             TASK::TASK_START_SCENARIO_IN_PLACE_HASH(g_sel, g_scenarios[size_t(g_scenario)].second, 0, TRUE, 0, -1.0f, FALSE);
         }).exp()
-        .action("Play Animation",
+        .action("播放动作",
                 "Not possible yet: GTA VI 1.0.2.1 has no animation task native (no TASK_PLAY_ANIM among the 6,829 known). "
                 "Use the behaviour commands and scenarios above.", {}).na()
         // ---- appearance ----
-        .action("Next Outfit", "Swap the selected ped for the same character in its next outfit variant (_00 -> _01).",
+        .action("下一套服装", "Swap the selected ped for the same character in its next outfit variant (_00 -> _01).",
                 [] { swapAppearance(+1); })
-        .action("Previous Outfit", "Swap the selected ped for its previous outfit variant.", [] { swapAppearance(-1); })
-        .action("Hair & Clothing Components",
+        .action("上一套服装", "Swap the selected ped for its previous outfit variant.", [] { swapAppearance(-1); })
+        .action("头发与服装组件",
                 "Not possible yet: no ped component/variation natives in this build. Outfit variants above are the working route.", {}).na();
     return id;
 }

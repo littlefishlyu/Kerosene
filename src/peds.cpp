@@ -187,27 +187,27 @@ bool outfitVariant(uint64_t key, int dir, uint64_t* out, std::string* outName) {
 }
 
 int buildMenu() {
-    int id = ui::create("Peds", "ped_clothing");
-    int changer = ui::create("Model Changer", "model_changer");
-    g_spawnMenu = ui::create("Ped Spawner", "ped_spawner");
-    g_catMenu = ui::create("Category", "ped_category");
-    g_searchMenu = ui::create("Search Peds", "ped_search");
-    g_charMenu = ui::create("Story Characters", "story_characters");
+    int id = ui::create("行人", "ped_clothing");
+    int changer = ui::create("更换角色模型", "model_changer");
+    g_spawnMenu = ui::create("生成人物", "ped_spawner");
+    g_catMenu = ui::create("类别", "ped_category");
+    g_searchMenu = ui::create("搜索人物", "ped_search");
+    g_charMenu = ui::create("剧情角色", "story_characters");
 
     ui::get(id)
-        .link("Ped Spawner", g_spawnMenu, "Spawn any ped in front of you: every category in the list, from story characters to animals.")
-        .link("Model Changer", changer, "Become any ped the game accepts: story characters, police, gangs, animals and more.")
-        .link("Story Characters", g_charMenu, "Jason, Lucia and the other persistent story characters.")
-        .action("Restore Original Character", "Back to your own story character, where you're standing now.", [] {
+        .link("生成人物", g_spawnMenu, "Spawn any ped in front of you: every category in the list, from story characters to animals.")
+        .link("更换角色模型", changer, "Become any ped the game accepts: story characters, police, gangs, animals and more.")
+        .link("剧情角色", g_charMenu, "Jason, Lucia and the other persistent story characters.")
+        .action("恢复原来的角色", "Back to your own story character, where you're standing now.", [] {
             jobs::post("Restoring your character", [] {
                 if (!game::transformed()) return util::notify("You're already your own character");
                 util::notify(game::restoreOriginal() ? "You're yourself again" : "Couldn't switch back (ViceHook.log)");
             });
         })
-        .info("Current Model", "The model you're playing as.", [] { return nameOf(game::modelOf(game::me())); });
+        .info("当前模型", "The model you're playing as.", [] { return nameOf(game::modelOf(game::me())); });
 
     auto fillCategories = [](ui::Menu& m, bool spawn) {
-        m.link("Search All Peds", g_searchMenu, spawn ? "Find a ped by name and spawn it." : "Find a ped model by name.", [spawn] {
+        m.link("搜索所有角色", g_searchMenu, spawn ? "Find a ped by name and spawn it." : "Find a ped model by name.", [spawn] {
              g_spawnHere = spawn;
          });
         auto& cats = models::categories(models::PEDS);
@@ -224,27 +224,27 @@ int buildMenu() {
              })
                 .val([n] { return util::fmt("%d", n); });
         }
-        m.toggle("Show Rejected Models", &g_showRejected, "Also list names the game rejected (they can't be used).", [] { ui::refresh(); })
-            .info("Models Checked", "Every name is checked against the running game in the background; rejected ones are hidden.",
+        m.toggle("显示未通过检查的模型", &g_showRejected, "Also list names the game rejected (they can't be used).", [] { ui::refresh(); })
+            .info("已检查的模型", "Every name is checked against the running game in the background; rejected ones are hidden.",
                   [] { return util::fmt("%d accepted / %d checked / %zu listed", models::accepted(models::PEDS), models::checked(models::PEDS),
                                         models::list(models::PEDS).size()); });
     };
 
     ui::get(g_spawnMenu).rebuild = [fillCategories](ui::Menu& m) {
-        m.toggle("Despawn Previous", &g_despawnPrev, "Delete the last ped this spawner made when you spawn the next one.")
-            .action("Delete Last Spawned", "Remove the last ped this spawner made.", [] {
+        m.toggle("移除上次生成对象", &g_despawnPrev, "Delete the last ped this spawner made when you spawn the next one.")
+            .action("删除上次生成的对象", "Remove the last ped this spawner made.", [] {
                 pruneSpawned();
-                if (!game::exists(g_last)) return util::notify("Nothing to delete");
+                if (!game::exists(g_last)) return util::notify("没有可删除的对象");
                 const std::string name = g_lastName;
                 deleteSpawned(g_last);
                 pruneSpawned();
-                util::notify("Deleted %s", name.c_str());
+                util::notify("已删除 %s", name.c_str());
             })
             .val([] {
                 pruneSpawned();
                 return game::exists(g_last) ? g_lastName : std::string();
             })
-            .action("Delete All Spawned", "Remove every ped this spawner made that is still in the world.", [] {
+            .action("删除全部生成对象", "Remove every ped this spawner made that is still in the world.", [] {
                 pruneSpawned();
                 const int n = int(g_spawned.size());
                 for (Ped p : g_spawned) deleteSpawned(p);
@@ -256,9 +256,9 @@ int buildMenu() {
                 pruneSpawned();
                 return g_spawned.empty() ? std::string() : util::fmt("%d", int(g_spawned.size()));
             })
-            .action("Spawn by Model Name...",
+            .action("按模型名称生成…",
                     "Type an internal model name (e.g. a_c_shark), or a 64-bit key (0x...).", [] {
-                        ui::textInput("Model name or 0x key:", "", [](const std::string& typed) {
+                        ui::textInput("模型名称或十六进制编号", "", [](const std::string& typed) {
                             std::string s = util::trim(typed);
                             if (s.empty()) return;
                             bool hex = s.size() > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X');
@@ -275,12 +275,12 @@ int buildMenu() {
         auto& cats = models::categories(models::PEDS);
         if (g_cat < 0 || g_cat >= int(cats.size())) return;
         m.title = cats[size_t(g_cat)].name;
-        m.action("Search in " + m.title, "Filter this category by name.", [] { search(ui::currentMenu()); });
-        if (!m.filter.empty()) m.action("Clear Search", "Show the whole category.", [] { ui::get(ui::currentMenu()).filter.clear(); ui::refresh(); });
+        m.action("搜索：" + m.title, "按名称筛选当前类别。", [] { search(ui::currentMenu()); });
+        if (!m.filter.empty()) m.action("清除搜索", "Show the whole category.", [] { ui::get(ui::currentMenu()).filter.clear(); ui::refresh(); });
         addModelItems(m, cats[size_t(g_cat)].items, m.filter);
     };
     ui::get(g_searchMenu).rebuild = [](ui::Menu& m) {
-        m.action("Search...", "Type part of a model name, e.g. \"police\" or \"shark\".", [] { search(g_searchMenu); })
+        m.action("搜索…", "Type part of a model name, e.g. \"police\" or \"shark\".", [] { search(g_searchMenu); })
             .val([] { return ui::get(g_searchMenu).filter.empty() ? std::string("(type)") : "\"" + ui::get(g_searchMenu).filter + "\""; });
         if (ui::get(g_searchMenu).filter.empty()) return;
         std::vector<int> all(models::list(models::PEDS).size());
@@ -292,7 +292,7 @@ int buildMenu() {
     for (const Character& c : kCharacters) {
         const Character cc = c;
         const std::string nm = charName(c);
-        ch.action("Spawn " + nm, "Spawn this story character next to you (only while the game has the character loaded).", [cc, nm] {
+        ch.action("生成" + nm, "Spawn this story character next to you (only while the game has the character loaded).", [cc, nm] {
               jobs::post(("Spawning " + nm).c_str(), [cc, nm] {
                   Ped p = characterPed(cc);
                   if (!game::exists(p)) return util::notify("%s isn't available at this point of the story", nm.c_str());
@@ -300,7 +300,7 @@ int buildMenu() {
                   util::notify("%s is here", nm.c_str());
               });
           }).exp();
-        ch.action("Become " + nm, "Switch your model to this character's model.", [cc, nm] {
+        ch.action("变成" + nm, "Switch your model to this character's model.", [cc, nm] {
               jobs::post(("Becoming " + nm).c_str(), [cc, nm] {
                   Ped p = characterPed(cc);
                   uint64_t key = game::exists(p) ? game::modelOf(p) : 0;

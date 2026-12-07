@@ -406,7 +406,7 @@ void rows(ui::Menu& m) {
     loadSettings();
     std::string why;
     const bool ok = supported(&why);
-    m.toggle("First Person", &g_on,
+    m.toggle("第一人称", &g_on,
              ok ? "The game's own first-person view, which GTA VI has but doesn't offer: your character's eyes, with the "
                   "game's own head hiding and aiming. Off goes back to the view you had. Pauses in the freecam and Ghost "
                   "Observer, and in vehicles unless First Person In Vehicles is on. Hotkey: see Menu Settings > Hotkeys. "
@@ -418,12 +418,12 @@ void rows(ui::Menu& m) {
                 : "Not available: " + why + ".",
              [] { const bool want = g_on; g_on = !want; set(want); });
     if (!ok) m.na();
-    m.toggle("First Person In Vehicles", &g_inVehicles,
+    m.toggle("车内第一人称", &g_inVehicles,
              "Keep first person while you drive or ride. Off: vehicles use the normal camera and first person comes back "
              "when you get out.",
              [] { saveSettings(); });
     if (!ok) m.na();
-    m.info("First Person View", "What the camera is doing: Off, First person, Paused (freecam or vehicle), or Finding camera "
+    m.info("第一人称视角", "What the camera is doing: Off, First person, Paused (freecam or vehicle), or Finding camera "
            "for a moment right after you switch it on.", [] { return status(); });
     if (!ok) m.na();
 }
