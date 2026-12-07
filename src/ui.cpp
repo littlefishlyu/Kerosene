@@ -1,3 +1,4 @@
+#include <unordered_map>
 // Kerosene - menu engine: theme, drawing, navigation, input, text entry.
 //
 // Input comes from ViceHook's keyboard handler, not GetAsyncKeyState: while a plugin blocks the game's
@@ -763,6 +764,20 @@ void hgrad(float x, float y, float w, float h, uint32_t l, uint32_t r) {
         rect(a / g_winW, y, (b - a) / g_winW, h, LerpColor(l, r, (i + 0.5f) / steps));
     }
 }
+const char* englishMenuLabel(const std::string& label) {
+    static const std::unordered_map<std::string, const char*> names = {
+#include "zh_menu_labels.inc"
+    };
+    const auto found = names.find(label);
+    return found == names.end() ? nullptr : found->second;
+}
+
+std::string bilingualMenuLabel(const std::string& label) {
+    if (const char* english = englishMenuLabel(label))
+        return label + " / " + english;
+    return label;
+}
+
 float estW(const std::string& s, float size) { return float(util::utf8Len(s)) * size * th::CharW * (g_winH / g_winW); }
 std::string fit(const std::string& s, float maxW, float size) {
     if (estW(s, size) <= maxW) return s;
@@ -1219,7 +1234,7 @@ void drawMenu() {
         float h = th::TitleH * 0.66f, tw = h * th::TitleAspect * (g_winH / g_winW);
         drawImage(tt, SnapX(x + th::PadX), SnapY(tcy - h * 0.5f), tw, h, g_alpha);
     } else {
-        std::string title = g_nav.size() == 1 ? std::string("主菜单") : util::upper(m.title);
+        std::string title = g_nav.size() == 1 ? bilingualMenuLabel("主菜单") : bilingualMenuLabel(m.title);
         if (title.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 &-/") == std::string::npos && pd::ready()) {
             float cap = th::TitleH * 0.50f;
             const float tw = pd::width(title, cap), room = w * 0.68f;
@@ -1267,7 +1282,7 @@ void drawMenu() {
             float end = drawValue(it, right, rowY, cy, sel);
             uint32_t col = it.badge == Badge::NA ? th::TextMuted : sel ? th::TextSel : th::Text;
             if (it.type == Type::Info && !sel) col = th::TextDim;
-            text(fit(it.label, end - lx, th::TextRow), lx, cy, th::TextRow, col, 0);
+            text(fit(bilingualMenuLabel(it.label), end - lx, th::TextRow), lx, cy, th::TextRow, col, 0);
         }
         if (scroll) {
             float tx = x + w - PX(7), ty = y + PY(4), tH = listH - PY(8);
@@ -1284,6 +1299,10 @@ void drawMenu() {
     // 5. Description
     const Item* cur = n > 0 ? &m.items[size_t(f.sel)] : nullptr;
     std::string desc = cur ? cur->desc : std::string("Nothing here yet.");
+    if (cur) {
+        if (const char* english = englishMenuLabel(cur->label))
+            desc = std::string(english) + (desc.empty() ? "" : "  |  " + desc);
+    }
     if (cur && cur->badge == Badge::Exp)
         desc += settings.experimental ? "  [EXP: built on natives not yet checked in game]" : "  [EXP: locked, see Menu Settings]";
     if (jobs::busy()) desc = std::string("Working: ") + jobs::current() + "...   " + desc;
